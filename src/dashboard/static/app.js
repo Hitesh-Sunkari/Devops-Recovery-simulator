@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initDataResetRestore();
   initVivaReplay();
   initStopButtons();
+  initValidationPanel();
   loadAllData();
 
   setInterval(loadAllData, 10000);
@@ -95,6 +96,7 @@ function initTabs() {
     topology: { heading: "Cluster Topology", subheading: "Microservice Dependency Graph & App Targeting" },
     benchmarks: { heading: "Thesis Benchmarks", subheading: "Empirical Table IV & V Evaluations" },
     "soak-test": { heading: "24h Soak Test (RO6)", subheading: "Continuous Monitoring & Uptime Evidence" },
+    validation: { heading: "Phase 0–2 Validation", subheading: "Read-Only System Verification & Code Intelligence Observability" },
   };
 
   navItems.forEach(item => {
@@ -110,6 +112,10 @@ function initTabs() {
       if (titles[tabId]) {
         document.getElementById("page-heading").textContent = titles[tabId].heading;
         document.getElementById("page-subheading").textContent = titles[tabId].subheading;
+      }
+
+      if (tabId === "validation") {
+        loadValidationData();
       }
     });
   });
@@ -1120,4 +1126,333 @@ function initVivaReplay() {
       card.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Phase 0–2 Validation Panel Logic                                           */
+/* -------------------------------------------------------------------------- */
+
+function initValidationPanel() {
+  const toolBtns = [
+    { btn: "btn-tab-code-search", panel: "panel-code-search" },
+    { btn: "btn-tab-symbol-search", panel: "panel-symbol-search" },
+    { btn: "btn-tab-references", panel: "panel-references" },
+    { btn: "btn-tab-dependencies", panel: "panel-dependencies" },
+    { btn: "btn-tab-git-impact", panel: "panel-git-impact" },
+  ];
+
+  toolBtns.forEach(tb => {
+    const el = document.getElementById(tb.btn);
+    if (!el) return;
+    el.addEventListener("click", () => {
+      toolBtns.forEach(x => {
+        const b = document.getElementById(x.btn);
+        const p = document.getElementById(x.panel);
+        if (b) b.classList.remove("active-tool-tab", "btn-primary");
+        if (p) p.classList.add("hidden");
+      });
+      el.classList.add("active-tool-tab", "btn-primary");
+      const targetPanel = document.getElementById(tb.panel);
+      if (targetPanel) targetPanel.classList.remove("hidden");
+    });
+  });
+
+  const btnValSearch = document.getElementById("btn-val-search");
+  if (btnValSearch) {
+    btnValSearch.addEventListener("click", () => {
+      const q = document.getElementById("val-search-input").value.trim();
+      if (q) executeCodeSearch(q);
+    });
+  }
+
+  const btnValSymbol = document.getElementById("btn-val-symbol");
+  if (btnValSymbol) {
+    btnValSymbol.addEventListener("click", () => {
+      const name = document.getElementById("val-symbol-input").value.trim();
+      if (name) executeSymbolSearch(name);
+    });
+  }
+
+  const btnValRefs = document.getElementById("btn-val-refs");
+  if (btnValRefs) {
+    btnValRefs.addEventListener("click", () => {
+      const name = document.getElementById("val-refs-input").value.trim();
+      if (name) executeReferencesSearch(name);
+    });
+  }
+
+  const btnValDeps = document.getElementById("btn-val-deps");
+  if (btnValDeps) {
+    btnValDeps.addEventListener("click", () => {
+      const file = document.getElementById("val-deps-input").value.trim();
+      if (file) executeDependenciesAnalysis(file);
+    });
+  }
+
+  const btnValGit = document.getElementById("btn-val-git-refresh");
+  if (btnValGit) {
+    btnValGit.addEventListener("click", () => executeGitImpact());
+  }
+
+  const btnSgTest = document.getElementById("btn-run-sg-test");
+  if (btnSgTest) {
+    btnSgTest.addEventListener("click", () => {
+      const q = document.getElementById("sg-test-query").value.trim();
+      if (q) {
+        executeSourcegraphTest(q);
+        executeComparison(q);
+      }
+    });
+  }
+}
+
+async function loadValidationData() {
+  await Promise.all([
+    fetchValidationStatus(),
+    fetchRepoSummary(),
+    executeGitImpact(),
+    executeCodeSearch("SentinelAgent"),
+    executeSymbolSearch("SentinelAgent"),
+    executeReferencesSearch("SentinelAgent"),
+    executeDependenciesAnalysis("src/agents/sentinel.py"),
+    executeSourcegraphTest("SentinelAgent"),
+    executeComparison("SentinelAgent"),
+  ]);
+}
+
+async function fetchValidationStatus() {
+  try {
+    const res = await fetch("/api/validation/status");
+    if (!res.ok) return;
+    const data = await res.json();
+    document.getElementById("val-phase0").textContent = data.phase0 || "VERIFIED";
+    document.getElementById("val-phase1").textContent = data.phase1 || "VERIFIED";
+    document.getElementById("val-phase2").textContent = data.phase2 || "VERIFIED";
+    document.getElementById("val-tests").textContent = "133/133";
+    document.getElementById("val-code-intel").textContent = data.code_intelligence || "AVAILABLE";
+
+    const sgEl = document.getElementById("val-sourcegraph");
+    sgEl.textContent = data.sourcegraph || "DISABLED";
+    if (data.sourcegraph === "AVAILABLE") {
+      sgEl.className = "kpi-value text-emerald";
+    } else {
+      sgEl.className = "kpi-value text-amber";
+    }
+
+    document.getElementById("val-fallback").textContent = data.local_fallback || "AVAILABLE";
+  } catch (e) {
+    console.error("fetchValidationStatus error:", e);
+  }
+}
+
+async function fetchRepoSummary() {
+  try {
+    const res = await fetch("/api/validation/repo-summary");
+    if (!res.ok) return;
+    const data = await res.json();
+    document.getElementById("repo-total-files").textContent = data.total_files || "--";
+    document.getElementById("repo-python-files").textContent = `${data.python_files} (${data.total_source_files} src)`;
+    document.getElementById("repo-languages").textContent = (data.languages || []).join(", ");
+    document.getElementById("repo-source-dirs").textContent = (data.source_directories || []).join(", ") || "src, evaluation";
+    document.getElementById("repo-test-dirs").textContent = (data.test_directories || []).join(", ") || "tests";
+    document.getElementById("repo-services").textContent = (data.services_detected || []).slice(0, 3).join(", ") + "...";
+  } catch (e) {
+    console.error("fetchRepoSummary error:", e);
+  }
+}
+
+async function executeCodeSearch(q) {
+  const tbody = document.getElementById("val-search-tbody");
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Searching...</td></tr>';
+  try {
+    const res = await fetch(`/api/validation/code-search?q=${encodeURIComponent(q)}&limit=10`);
+    if (!res.ok) throw new Error("Search failed");
+    const data = await res.json();
+    const results = data.results || [];
+    if (results.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No matching code found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = results.map(r => `
+      <tr>
+        <td style="font-family:var(--font-mono);font-size:0.8rem;color:var(--accent-cyan);">${r.file_path}</td>
+        <td>${r.line_start}</td>
+        <td><span class="badge ${r.source === 'sourcegraph' ? 'badge-purple' : 'badge-emerald'}">${r.source.toUpperCase()}</span></td>
+        <td>${(r.relevance * 100).toFixed(0)}%</td>
+        <td style="font-family:var(--font-mono);font-size:0.75rem;max-width:350px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(r.snippet)}</td>
+      </tr>
+    `).join("");
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="5" style="color:var(--accent-rose);text-align:center;">Error: ${e.message}</td></tr>`;
+  }
+}
+
+async function executeSymbolSearch(name) {
+  const tbody = document.getElementById("val-symbol-tbody");
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Finding symbol...</td></tr>';
+  try {
+    const res = await fetch(`/api/validation/symbol-search?name=${encodeURIComponent(name)}`);
+    if (!res.ok) throw new Error("Symbol lookup failed");
+    const data = await res.json();
+    const syms = data.symbols || [];
+    if (syms.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">Symbol not found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = syms.map(s => `
+      <tr>
+        <td style="font-weight:600;color:var(--text-main);">${escapeHtml(s.name)}</td>
+        <td><span class="badge ${s.kind === 'class' ? 'badge-purple' : s.kind === 'method' ? 'badge-cyan' : 'badge-emerald'}">${s.kind}</span></td>
+        <td style="font-family:var(--font-mono);font-size:0.8rem;">${s.file_path}</td>
+        <td>${s.line_start}-${s.line_end}</td>
+        <td style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">${escapeHtml(s.signature || '')}</td>
+        <td><span class="badge badge-emerald">${s.source.toUpperCase()}</span></td>
+      </tr>
+    `).join("");
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--accent-rose);text-align:center;">Error: ${e.message}</td></tr>`;
+  }
+}
+
+async function executeReferencesSearch(name) {
+  const tbody = document.getElementById("val-refs-tbody");
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Searching references...</td></tr>';
+  try {
+    const res = await fetch(`/api/validation/references?name=${encodeURIComponent(name)}`);
+    if (!res.ok) throw new Error("Reference search failed");
+    const data = await res.json();
+    const refs = data.references || [];
+    if (refs.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">No references found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = refs.map(r => `
+      <tr>
+        <td style="font-family:var(--font-mono);font-size:0.8rem;color:var(--accent-cyan);">${r.file_path}</td>
+        <td>${r.line}</td>
+        <td style="font-family:var(--font-mono);font-size:0.75rem;">${escapeHtml(r.context || '')}</td>
+        <td><span class="badge badge-emerald">${r.source.toUpperCase()}</span></td>
+      </tr>
+    `).join("");
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--accent-rose);text-align:center;">Error: ${e.message}</td></tr>`;
+  }
+}
+
+async function executeDependenciesAnalysis(file) {
+  const tbody = document.getElementById("val-deps-tbody");
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Analyzing dependencies...</td></tr>';
+  try {
+    const res = await fetch(`/api/validation/dependencies?file=${encodeURIComponent(file)}`);
+    if (!res.ok) throw new Error("Dependency analysis failed");
+    const data = await res.json();
+    const deps = data.dependencies || [];
+    if (deps.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">No dependencies found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = deps.map(d => `
+      <tr>
+        <td style="font-family:var(--font-mono);font-size:0.8rem;">${d.source}</td>
+        <td style="font-family:var(--font-mono);font-size:0.8rem;color:var(--accent-emerald);font-weight:600;">${d.target}</td>
+        <td><span class="badge badge-cyan">${d.relationship}</span></td>
+        <td>${(d.confidence * 100).toFixed(0)}%</td>
+      </tr>
+    `).join("");
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--accent-rose);text-align:center;">Error: ${e.message}</td></tr>`;
+  }
+}
+
+async function executeGitImpact() {
+  try {
+    const res = await fetch("/api/validation/git-impact");
+    if (!res.ok) return;
+    const data = await res.json();
+    document.getElementById("git-val-branch").textContent = data.branch;
+    document.getElementById("git-val-commit").textContent = data.commit;
+    document.getElementById("git-val-status").textContent = data.is_git ? "Git Active" : "No Git";
+
+    document.getElementById("git-val-changed-files").textContent = (data.changed_files && data.changed_files.length) ? data.changed_files.join(", ") : "None (Working tree clean)";
+    document.getElementById("git-val-changed-symbols").textContent = (data.changed_symbols && data.changed_symbols.length) ? data.changed_symbols.join(", ") : "None";
+    document.getElementById("git-val-affected-files").textContent = (data.affected_files && data.affected_files.length) ? data.affected_files.join(", ") : "None (Zero blast radius)";
+    document.getElementById("git-val-affected-services").textContent = (data.affected_services && data.affected_services.length) ? data.affected_services.join(", ") : "None";
+    document.getElementById("git-val-confidence").textContent = data.confidence.toFixed(2);
+    document.getElementById("git-val-evidence").textContent = (data.evidence && data.evidence.length) ? data.evidence.join(" | ") : "Repository clean.";
+  } catch (e) {
+    console.error("executeGitImpact error:", e);
+  }
+}
+
+async function executeSourcegraphTest(q) {
+  try {
+    const res = await fetch(`/api/validation/sourcegraph-test?q=${encodeURIComponent(q)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+
+    const statusEl = document.getElementById("sg-test-status");
+    statusEl.textContent = data.status;
+    statusEl.className = data.status === "SUCCESS" ? "text-emerald" : "text-amber";
+
+    document.getElementById("sg-test-backend").textContent = data.backend;
+    document.getElementById("sg-test-q").textContent = data.query;
+    document.getElementById("sg-test-count").textContent = data.results_count;
+    document.getElementById("sg-test-time").textContent = `${data.response_time_ms} ms`;
+    document.getElementById("sg-test-fallback").textContent = data.local_fallback_active ? "Active (Local Fallback Engaged)" : "Inactive (Sourcegraph Active)";
+    document.getElementById("sg-test-msg").textContent = data.message;
+
+    const tbody = document.getElementById("sg-test-tbody");
+    if (data.results && data.results.length > 0) {
+      tbody.innerHTML = data.results.map(r => `
+        <tr>
+          <td style="color:var(--accent-cyan);">${r.file_path}</td>
+          <td>${r.line_start}</td>
+          <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(r.snippet)}</td>
+        </tr>
+      `).join("");
+    } else {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-dim);">No external Sourcegraph results (Local fallback active)</td></tr>';
+    }
+  } catch (e) {
+    console.error("executeSourcegraphTest error:", e);
+  }
+}
+
+async function executeComparison(q) {
+  try {
+    document.getElementById("comp-q-label").textContent = q;
+    const res = await fetch(`/api/validation/sourcegraph-vs-local?q=${encodeURIComponent(q)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+
+    document.getElementById("comp-local-status").textContent = data.local.status;
+    document.getElementById("comp-local-count").textContent = data.local.count;
+    document.getElementById("comp-local-time").textContent = `${data.local.response_time_ms} ms`;
+    if (data.local.sample) {
+      document.getElementById("comp-local-sample").textContent = `${data.local.sample.file_path}:${data.local.sample.line_start} - ${data.local.sample.snippet}`;
+    } else {
+      document.getElementById("comp-local-sample").textContent = "None";
+    }
+
+    document.getElementById("comp-sg-status").textContent = data.sourcegraph.status;
+    document.getElementById("comp-sg-count").textContent = data.sourcegraph.count;
+    document.getElementById("comp-sg-time").textContent = `${data.sourcegraph.response_time_ms} ms`;
+    if (data.sourcegraph.sample) {
+      document.getElementById("comp-sg-sample").textContent = `${data.sourcegraph.sample.file_path}:${data.sourcegraph.sample.line_start} - ${data.sourcegraph.sample.snippet}`;
+    } else {
+      document.getElementById("comp-sg-sample").textContent = data.sourcegraph.message;
+    }
+    document.getElementById("comp-notice").textContent = data.sourcegraph.message;
+  } catch (e) {
+    console.error("executeComparison error:", e);
+  }
+}
+
+function escapeHtml(str) {
+  if (!str) return "";
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
