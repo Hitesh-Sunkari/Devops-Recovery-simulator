@@ -1,0 +1,41 @@
+scenario_id,arm,fault_category,ttr_seconds,recovered,vulnerability_detected,is_simulated,notes,api_cost_usd,cycles_used,wall_clock_seconds,repetition,timestamp
+pod_termination-01,proposed,pod_termination,30,True,True,True,simulated wall-clock 0.03s,,5,0.03,1,2026-09-30T08:35:42.776963+00:00
+pod_termination-01,rule_based,pod_termination,462.6563476672696,True,False,True,illustrative only -- replace with real Chaos Mesh timing,,,,1,2026-09-30T08:35:42.776963+00:00
+pod_termination-02,proposed,pod_termination,30,True,True,True,simulated wall-clock 0.00s,,5,0.0,1,2026-09-30T08:35:42.804963+00:00
+pod_termination-02,rule_based,pod_termination,652.7083918252325,True,False,True,illustrative only -- replace with real Chaos Mesh timing,,,,1,2026-09-30T08:35:42.804963+00:00
+pod_termination-03,proposed,pod_termination,30,True,True,True,simulated wall-clock 0.02s,,5,0.02,1,2026-09-30T08:35:42.836373+00:00
+pod_termination-03,rule_based,pod_termination,615.3315778712149,True,False,True,illustrative only -- replace with real Chaos Mesh timing,,,,1,2026-09-30T08:35:42.838392+00:00
+pod_termination-04,proposed,pod_termination,30,True,True,True,simulated wall-clock 0.00s,,5,0.0,1,2026-09-30T08:35:42.864371+00:00
+pod_termination-04,rule_based,pod_termination,547.0540753686231,True,False,True,illustrative only -- replace with real Chaos Mesh timing,,,,1,2026-09-30T08:35:42.864371+00:00
+network_latency-01,proposed,network_latency,30,True,True,True,simulated wall-clock 0.03s,,5,0.03,1,2026-09-30T08:35:42.900651+00:00
+network_latency-01,rule_based,network_latency,1804.1941569886158,True,False,True,illustrative only -- replace with real Chaos Mesh timing,,,,1,2026-09-30T08:35:42.900651+00:00
+network_latency-02,proposed,network_latency,30,True,True,True,simulated wall-clock 0.02s,,5,0.02,1,2026-09-30T08:35:42.924192+00:00
+network_latency-02,rule_based,network_latency,1790.3680025115798,True,False,True,illustrative only -- replace with real Chaos Mesh timing,,,,1,2026-09-30T08:35:42.926202+00:00
+network_latency-03,proposed,network_latency,30,True,True,True,simulated wall-clock 0.02s,,5,0.02,1,2026-09-30T08:35:42.951174+00:00
+network_latency-03,rule_based,network_latency,1633.5690908550025,True,False,True,illustrative only -- replace with real Chaos Mesh timing,,,,1,2026-09-30T08:35:42.951174+00:00
+network_latency-04,proposed,network_latency,30,True,True,True,simulated wall-clock 0.02s,,5,0.02,1,2026-09-30T08:35:42.966999+00:00
+network_latency-04,rule_based,network_latency,1775.00744850241,True,False,True,illustrative only -- replace with real Chaos Mesh timing,,,,1,2026-09-30T08:35:42.966999+00:00
+resource_exhaustion-01,proposed,resource_exhaustion,30,True,True,True,simulated wall-clock 0.02s,,5,0.02,1,2026-09-30T08:35:43.000809+00:00
+resource_exhaustion-01,rule_based,resource_exhaustion,1863.9378547179665,True,False,True,illustrative only -- replace with real Chaos Mesh timing,,,,1,2026-09-30T08:35:43.000809+00:00
+resource_exhaustion-02,proposed,resource_exhaustion,30,True,True,True,simulated wall-clock 0.02s,,5,0.02,1,2026-09-30T08:35:43.016511+00:00
+resource_exhaustion-02,rule_based,resource_exhaustion,1944.3773131421024,True,False,True,illustrative only -- replace with real Chaos Mesh timing,,,,1,2026-09-30T08:35:43.016511+00:00
+resource_exhaustion-03,proposed,resource_exhaustion,30,True,True,True,simulated wall-clock 0.02s,,5,0.02,1,2026-09-30T08:35:43.050224+00:00
+resource_exhaustion-03,rule_based,resource_exhaustion,1880.2600348265862,True,False,True,illustrative only -- replace with real Chaos Mesh timing,,,,1,2026-09-30T08:35:43.050224+00:00
+resource_exhaustion-04,proposed,resource_exhaustion,30,True,True,True,simulated wall-clock 0.02s,,5,0.02,1,2026-09-30T08:35:43.088379+00:00
+resource_exhaustion-04,rule_based,resource_exhaustion,1796.9523568477962,True,False,True,illustrative only -- replace with real Chaos Mesh timing,,,,1,2026-09-30T08:35:43.088379+00:00
+packet_loss-01,proposed,packet_loss,30,True,True,True,simulated wall-clock 0.02s,,5,0.02,1,2026-09-30T08:35:43.115397+00:00
+packet_loss-01,rule_based,packet_loss,1199.4087765020645,True,False,True,illustrative only -- replace with real Chaos Mesh timing,,,,1,2026-09-30T08:35:43.117410+00:00
+packet_loss-02,proposed,packet_loss,30,True,True,True,simulated wall-clock 0.03s,,5,0.03,1,2026-09-30T08:35:43.150009+00:00
+packet_loss-02,rule_based,packet_loss,1290.8870053210846,True,False,True,illustrative only -- replace with real Chaos Mesh timing,,,,1,2026-09-30T08:35:43.150009+00:00
+packet_loss-03,proposed,packet_loss,30,True,True,True,simulated wall-clock 0.01s,,5,0.01,1,2026-09-30T08:35:43.182374+00:00
+packet_loss-03,rule_based,packet_loss,1301.6659989165478,True,False,True,illustrative only -- replace with real Chaos Mesh timing,,,,1,2026-09-30T08:35:43.182374+00:00
+packet_loss-04,proposed,packet_loss,30,True,True,True,simulated wall-clock 0.03s,,5,0.03,1,2026-09-30T08:35:43.214697+00:00
+packet_loss-04,rule_based,packet_loss,1089.2524414409713,True,False,True,illustrative only -- replace with real Chaos Mesh timing,,,,1,2026-09-30T08:35:43.220429+00:00
+configuration_drift-01,proposed,configuration_drift,30,True,True,True,simulated wall-clock 0.02s,,5,0.02,1,2026-09-30T08:35:43.252097+00:00
+configuration_drift-01,rule_based,configuration_drift,,False,False,True,unsupported by rule-based tool (simulated),,,,1,2026-09-30T08:35:43.252097+00:00
+configuration_drift-02,proposed,configuration_drift,30,True,True,True,simulated wall-clock 0.01s,,5,0.01,1,2026-09-30T08:35:43.281945+00:00
+configuration_drift-02,rule_based,configuration_drift,,False,False,True,unsupported by rule-based tool (simulated),,,,1,2026-09-30T08:35:43.284794+00:00
+configuration_drift-03,proposed,configuration_drift,30,True,True,True,simulated wall-clock 0.00s,,5,0.0,1,2026-09-30T08:35:43.299380+00:00
+configuration_drift-03,rule_based,configuration_drift,,False,False,True,unsupported by rule-based tool (simulated),,,,1,2026-09-30T08:35:43.299380+00:00
+configuration_drift-04,proposed,configuration_drift,30,True,True,True,simulated wall-clock 0.02s,,5,0.02,1,2026-09-30T08:35:43.339175+00:00
+configuration_drift-04,rule_based,configuration_drift,,False,False,True,unsupported by rule-based tool (simulated),,,,1,2026-09-30T08:35:43.339175+00:00

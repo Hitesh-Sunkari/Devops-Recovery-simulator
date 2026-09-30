@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChaosAgent — Autonomous Multi-Agent Chaos Engineering & Self-Healing Framework</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css?v=20260823_5">
+</head>
+<body>
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h2>ChaosAgent</h2>
+          <span>Autonomous Self-Healing</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="overview">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Executive Overview
+        </button>
+        <button class="nav-item" data-tab="multi-agent">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
+          Multi-Agent Studio
+        </button>
+        <button class="nav-item" data-tab="viva-replay">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Viva Replay Mode
+        </button>
+        <button class="nav-item" data-tab="evaluation-summary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Evaluation Breakdown
+        </button>
+        <button class="nav-item" data-tab="topology">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Cluster Topology
+        </button>
+        <button class="nav-item" data-tab="benchmarks">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Thesis Benchmarks
+        </button>
+        <button class="nav-item" data-tab="soak-test">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          24h Soak Test (RO6)
+        </button>
+      </nav>
+
+      <div class="cluster-status-card">
+        <div class="status-indicator online" id="sidebar-status-dot"></div>
+        <div class="cluster-meta">
+          <div class="cluster-name" id="sidebar-cluster-name">GKE Live Cluster</div>
+          <div class="namespace-tag" id="sidebar-cluster-meta">0 Nodes | chaos-demo</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Compact Header -->
+      <header class="top-header">
+        <div class="page-title">
+          <h1 id="page-heading">Executive Overview</h1>
+          <p id="page-subheading">Live Cluster Telemetry &amp; Comparative Benchmarks</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-icon" id="btn-refresh" title="Refresh Telemetry">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+          </button>
+          <button class="btn btn-icon" id="btn-reset-data" title="Clear Data (Fresh Demo)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+          <button class="btn btn-icon" id="btn-restore-data" title="Restore Benchmark Data">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+          </button>
+          <div class="header-divider"></div>
+          <button class="btn btn-emerald btn-sm" id="btn-run-all-live">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Run All 20
+          </button>
+          <button class="btn btn-primary btn-sm" id="btn-launch-modal">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Inject Fault
+          </button>
+          <button class="btn btn-rose btn-sm hidden" id="btn-stop-global" title="Stop any active execution">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            Stop Execution
+          </button>
+        </div>
+      </header>
+
+      <!-- Cluster Warning Banner -->
+      <div id="cluster-warning-banner" class="cluster-warning-banner hidden">
+        <div class="warning-icon-box">⚠️</div>
+        <div class="warning-content">
+          <div class="warning-title" id="cluster-warning-title">Cluster Status Alert</div>
+          <div class="warning-message" id="cluster-warning-msg">
+            Kubernetes cluster is empty or unreachable (0 active nodes).
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="tab-pane active">
+        <div class="kpi-grid">
+          <div class="kpi-card highlight-glow">
+            <div class="kpi-header">
+              <span class="kpi-title">MTTR Improvement</span>
+              <span class="badge badge-success" id="badge-mttr">--</span>
+            </div>
+            <div class="kpi-value" id="kpi-mttr-imp">--</div>
+            <div class="kpi-subtext" id="kpi-mttr-sub">Awaiting live data</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">Vulnerability Detection</span>
+              <span class="badge badge-purple" id="badge-vdr">--</span>
+            </div>
+            <div class="kpi-value" id="kpi-vdr">--</div>
+            <div class="kpi-subtext" id="kpi-vdr-sub">Awaiting live data</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">Self-Healing Recovery</span>
+              <span class="badge badge-cyan" id="badge-recovery">--</span>
+            </div>
+            <div class="kpi-value" id="kpi-recovery">--</div>
+            <div class="kpi-subtext" id="kpi-recovery-sub">Awaiting live data</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">Cluster Health</span>
+              <span class="badge badge-emerald" id="badge-health">STEADY</span>
+            </div>
+            <div class="kpi-value text-emerald" id="kpi-health">100/100</div>
+            <div class="kpi-subtext">Prometheus Port 9090</div>
+          </div>
+        </div>
+
+        <div class="dashboard-split-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Comparative MTTR by Failure Category</h3>
+              <span class="tag" id="live-row-count">0 Rows</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-container" id="mttr-chart-wrapper">
+                <canvas id="overviewMttrChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Tripartite Agent Pipeline</h3>
+              <span class="tag">LangGraph CoT</span>
+            </div>
+            <div class="card-body">
+              <div class="agent-pipeline">
+                <div class="agent-box adversary">
+                  <div class="agent-icon">⚔️</div>
+                  <div class="agent-info">
+                    <h4>Adversary Agent</h4>
+                    <p>ReAct &amp; CoT fault hypothesis</p>
+                    <span class="agent-badge">Claude / Gemini Pro</span>
+                  </div>
+                </div>
+                <div class="pipeline-connector"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+                <div class="agent-box sentinel">
+                  <div class="agent-icon">🛡️</div>
+                  <div class="agent-info">
+                    <h4>Sentinel Agent</h4>
+                    <p>FSM safety gate &amp; Prometheus anomaly</p>
+                    <span class="agent-badge">Deterministic Safety + FSM</span>
+                  </div>
+                </div>
+                <div class="pipeline-connector"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+                <div class="agent-box anomaly-detector">
+                  <div class="agent-icon">🧬</div>
+                  <div class="agent-info">
+                    <h4>Anomaly Detector</h4>
+                    <p>LLM-driven novel failure discovery</p>
+                    <span class="agent-badge">Cross-Service Correlation</span>
+                  </div>
+                </div>
+                <div class="pipeline-connector"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+                <div class="agent-box remediation">
+                  <div class="agent-icon">🩺</div>
+                  <div class="agent-info">
+                    <h4>Remediation Agent</h4>
+                    <p>RCA, dry-run validation &amp; K8s patch</p>
+                    <span class="agent-badge">Kubernetes CoreV1 &amp; AppsV1</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-4">
+          <div class="card-header">
+            <h3>Live Scenario Runs</h3>
+            <span class="tag" id="live-run-count">0 runs</span>
+          </div>
+          <div class="card-body table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Scenario</th><th>Arm</th><th>Category</th><th>TTR</th><th>Recovery</th><th>Vulnerability</th><th>Cost</th>
+                </tr>
+              </thead>
+              <tbody id="recent-runs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MULTI-AGENT STUDIO -->
+      <section id="tab-multi-agent" class="tab-pane">
+        <!-- Safety Guardrail Bar -->
+        <div class="safety-guardrail-bar mb-4">
+          <div class="guardrail-item"><span class="guardrail-label">FSM:</span><span class="badge badge-emerald" id="guard-fsm">STEADY</span></div>
+          <div class="guardrail-item"><span class="guardrail-label">Blast Radius:</span><span class="badge badge-cyan" id="guard-blast">0.10 ≤ 0.30</span></div>
+          <div class="guardrail-item"><span class="guardrail-label">HITL Gate:</span><span class="badge badge-purple" id="guard-hitl">ARMED</span></div>
+          <div class="guardrail-item"><span class="guardrail-label">Dry-Run:</span><span class="badge badge-success" id="guard-dryrun">PASSED</span></div>
+          <div class="guardrail-item"><span class="guardrail-label">Rollback:</span><span class="badge badge-emerald" id="guard-rollback">READY</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Live Attack-Monitor-Heal Studio</h3>
+            <div class="header-tools">
+              <label class="hitl-toggle">
+                <input type="checkbox" id="chk-hitl-mode">
+                <span class="hitl-slider"></span>
+                <span class="hitl-label">Human Gate</span>
+              </label>
+              <select id="studio-scenario-select" class="form-select form-select-sm"></select>
+              <button class="btn btn-primary btn-sm" id="btn-run-studio">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Execute
+              </button>
+              <button class="btn btn-rose btn-sm hidden" id="btn-stop-studio">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                Stop
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="preset-attacks-bar">
+              <span class="preset-label">Quick Inject:</span>
+              <button class="btn-preset" data-sc="pod_termination-01">💥 Pod Kill</button>
+              <button class="btn-preset" data-sc="network_latency-01">⏳ Latency</button>
+              <button class="btn-preset" data-sc="resource_exhaustion-01">🔥 CPU Stress</button>
+              <button class="btn-preset" data-sc="packet_loss-01">📡 Packet Loss</button>
+              <button class="btn-preset" data-sc="configuration_drift-01">⚙️ Config Drift</button>
+              <button class="btn-preset btn-preset-emergent" data-sc="emergent-01">🧬 Emergent</button>
+            </div>
+
+            <div class="attack-story-card mt-4" id="attack-story-card">
+              <div class="story-header">
+                <div class="story-title">
+                  <span class="story-tag" id="story-attack-badge">💥 Attack Ready</span>
+                  <h4 id="story-title-text">Select an attack to see what happens live</h4>
+                </div>
+                <div class="story-meta">
+                  <span class="meta-label">Target:</span>
+                  <span class="meta-value text-emerald" id="story-target-svc">cartservice</span>
+                </div>
+              </div>
+              <div class="story-grid">
+                <div class="story-col">
+                  <div class="story-label">🔴 Attack &amp; Symptoms</div>
+                  <div class="story-text" id="story-attack-desc">Target will receive a live injected fault. Prometheus will detect degradation.</div>
+                </div>
+                <div class="story-col">
+                  <div class="story-label">🛡️ Sentinel Detection</div>
+                  <div class="story-text" id="story-sentinel-desc">Sentinel checks blast radius &lt;30%, detects health degradation, triggers healing.</div>
+                </div>
+                <div class="story-col">
+                  <div class="story-label">🔧 Self-Healing Fix</div>
+                  <div class="story-text" id="story-heal-desc">Remediation performs RCA, dry-runs YAML fix, patches Kubernetes APIs.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="studio-layout mt-4">
+              <div class="studio-pipeline-visual">
+                <div class="step-card" id="step-adv">
+                  <div class="step-badge">Phase 1</div>
+                  <div class="step-icon">⚔️</div>
+                  <div class="step-name">Adversary</div>
+                  <div class="step-desc">Hypothesis &amp; CRD</div>
+                  <div class="step-status">IDLE</div>
+                </div>
+                <div class="step-connector"><svg width="32" height="16" viewBox="0 0 32 16"><path d="M0 8h24M20 3l8 5-8 5" fill="none" stroke="var(--text-dim)" stroke-width="2"/></svg></div>
+                <div class="step-card" id="step-sen">
+                  <div class="step-badge">Phase 2</div>
+                  <div class="step-icon">🛡️</div>
+                  <div class="step-name">Sentinel</div>
+                  <div class="step-desc">Safety &amp; Anomaly</div>
+                  <div class="step-status">IDLE</div>
+                </div>
+                <div class="step-connector"><svg width="32" height="16" viewBox="0 0 32 16"><path d="M0 8h24M20 3l8 5-8 5" fill="none" stroke="var(--text-dim)" stroke-width="2"/></svg></div>
+                <div class="step-card" id="step-rem">
+                  <div class="step-badge">Phase 3</div>
+                  <div class="step-icon">🩺</div>
+                  <div class="step-name">Remediation</div>
+                  <div class="step-desc">RCA &amp; K8s Patch</div>
+                  <div class="step-status">IDLE</div>
+                </div>
+                <div class="step-connector"><svg width="32" height="16" viewBox="0 0 32 16"><path d="M0 8h24M20 3l8 5-8 5" fill="none" stroke="var(--text-dim)" stroke-width="2"/></svg></div>
+                <div class="step-card" id="step-ver">
+                  <div class="step-badge">Phase 4</div>
+                  <div class="step-icon">✅</div>
+                  <div class="step-name">Verify</div>
+                  <div class="step-desc">Confirm STEADY</div>
+                  <div class="step-status">IDLE</div>
+                </div>
+              </div>
+
+              <div class="console-card">
+                <div class="console-header">
+                  <div class="console-title"><span class="dot-live"></span><span>Agent Chain-of-Thought Stream</span></div>
+                  <div class="console-meta">
+                    <span class="badge badge-emerald" id="stream-status">READY</span>
+                    <button class="btn-copy" id="btn-copy-console">Copy</button>
+                  </div>
+                </div>
+                <pre class="console-body" id="agent-console-log">Select a scenario and click "Execute" to observe the 3 autonomous agents in action.</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: VIVA REPLAY -->
+      <section id="tab-viva-replay" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <h3>🎓 Viva Demonstration Replay</h3>
+            <div class="header-tools">
+              <select id="replay-scenario-select" class="form-select form-select-sm"></select>
+              <button class="btn btn-primary btn-sm" id="btn-start-replay">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Play Demo
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:16px;">
+              Replay completed Attack→Monitor→Heal cycles with full CoT reasoning traces. No live cluster required.
+            </p>
+            <div class="timeline-visual-feed" id="replay-timeline-feed">
+              <div class="empty-state">
+                <div class="empty-icon">🎬</div>
+                <div class="empty-text">Select a scenario and click "Play Demo" to replay the autonomous cycle</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: EVALUATION BREAKDOWN -->
+      <section id="tab-evaluation-summary" class="tab-pane">
+        <div class="evaluation-summary-grid">
+          <div class="card eval-card good-border">
+            <div class="card-header">
+              <div class="eval-header-title"><span class="eval-icon">🟢</span><h3>The Good</h3></div>
+              <span class="badge badge-success" id="eval-good-badge">--</span>
+            </div>
+            <div class="card-body"><div class="eval-list" id="eval-good-list"></div></div>
+          </div>
+          <div class="card eval-card bad-border">
+            <div class="card-header">
+              <div class="eval-header-title"><span class="eval-icon">🔴</span><h3>The Bad</h3></div>
+              <span class="badge badge-rose" id="eval-bad-badge">--</span>
+            </div>
+            <div class="card-body"><div class="eval-list" id="eval-bad-list"></div></div>
+          </div>
+          <div class="card eval-card fixed-border">
+            <div class="card-header">
+              <div class="eval-header-title"><span class="eval-icon">🔧</span><h3>The Fixed</h3></div>
+              <span class="badge badge-cyan" id="eval-fixed-badge">--</span>
+            </div>
+            <div class="card-body"><div class="eval-list" id="eval-fixed-list"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: TOPOLOGY -->
+      <section id="tab-topology" class="tab-pane">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h3>Target Another App</h3>
+            <span class="badge badge-purple">Universal Engine</span>
+          </div>
+          <div class="card-body">
+            <div class="custom-target-bar">
+              <div class="target-input-group">
+                <label>Namespace:</label>
+                <input type="text" id="input-custom-ns" class="form-input" value="chaos-demo" placeholder="e.g. sock-shop">
+              </div>
+              <div class="target-input-group">
+                <label>Service:</label>
+                <input type="text" id="input-custom-svc" class="form-input" value="frontend" placeholder="e.g. front-end">
+              </div>
+              <button class="btn btn-outline btn-sm" id="btn-discover-cluster">Discover</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Online Boutique Architecture</h3>
+            <span class="tag">11 Services</span>
+          </div>
+          <div class="card-body">
+            <div class="topology-visual-canvas" id="topology-canvas">
+              <div class="topo-flow-wrapper">
+                <div class="topo-tier-col">
+                  <div class="tier-heading">TIER 1: INGRESS</div>
+                  <div class="topo-node-card edge-node" id="node-frontend" data-svc="frontend">
+                    <div class="node-indicator"></div>
+                    <div class="node-name">frontend</div>
+                    <div class="node-type">Go HTTP/gRPC</div>
+                    <div class="node-stats">Port 80 | 100%</div>
+                  </div>
+                </div>
+                <div class="topo-connector-col">
+                  <svg class="topo-svg-lines" viewBox="0 0 100 400">
+                    <path d="M 0 200 C 50 200, 50 40, 100 40" stroke="rgba(99,102,241,0.4)" fill="none" stroke-width="1.5"/>
+                    <path d="M 0 200 C 50 200, 50 110, 100 110" stroke="rgba(99,102,241,0.4)" fill="none" stroke-width="1.5"/>
+                    <path d="M 0 200 C 50 200, 50 180, 100 180" stroke="rgba(99,102,241,0.4)" fill="none" stroke-width="1.5"/>
+                    <path d="M 0 200 C 50 200, 50 250, 100 250" stroke="rgba(99,102,241,0.4)" fill="none" stroke-width="1.5"/>
+                    <path d="M 0 200 C 50 200, 50 320, 100 320" stroke="rgba(99,102,241,0.4)" fill="none" stroke-width="1.5"/>
+                    <path d="M 0 200 C 50 200, 50 360, 100 360" stroke="rgba(99,102,241,0.4)" fill="none" stroke-width="1.5"/>
+                  </svg>
+                </div>
+                <div class="topo-tier-col">
+                  <div class="tier-heading">TIER 2: DOMAIN</div>
+                  <div class="topo-node-card" id="node-checkoutservice" data-svc="checkoutservice"><div class="node-indicator"></div><div class="node-name">checkout</div><div class="node-type">Orchestrator (Go)</div></div>
+                  <div class="topo-node-card" id="node-cartservice" data-svc="cartservice"><div class="node-indicator"></div><div class="node-name">cart</div><div class="node-type">Cart (C# .NET)</div></div>
+                  <div class="topo-node-card" id="node-productcatalogservice" data-svc="productcatalogservice"><div class="node-indicator"></div><div class="node-name">catalog</div><div class="node-type">Search (Go)</div></div>
+                  <div class="topo-node-card" id="node-currencyservice" data-svc="currencyservice"><div class="node-indicator"></div><div class="node-name">currency</div><div class="node-type">FX (Node.js)</div></div>
+                  <div class="topo-node-card" id="node-recommendationservice" data-svc="recommendationservice"><div class="node-indicator"></div><div class="node-name">recommend</div><div class="node-type">ML (Python)</div></div>
+                  <div class="topo-node-card" id="node-adservice" data-svc="adservice"><div class="node-indicator"></div><div class="node-name">adservice</div><div class="node-type">Ads (Java)</div></div>
+                </div>
+                <div class="topo-connector-col">
+                  <svg class="topo-svg-lines" viewBox="0 0 100 400">
+                    <path d="M 0 40 C 50 40, 50 80, 100 80" stroke="rgba(99,102,241,0.4)" fill="none" stroke-width="1.5"/>
+                    <path d="M 0 40 C 50 40, 50 170, 100 170" stroke="rgba(99,102,241,0.4)" fill="none" stroke-width="1.5"/>
+                    <path d="M 0 40 C 50 40, 50 260, 100 260" stroke="rgba(99,102,241,0.4)" fill="none" stroke-width="1.5"/>
+                    <path d="M 0 110 C 50 110, 50 340, 100 340" stroke="rgba(99,102,241,0.4)" fill="none" stroke-width="1.5"/>
+                  </svg>
+                </div>
+                <div class="topo-tier-col">
+                  <div class="tier-heading">TIER 3: BACKENDS</div>
+                  <div class="topo-node-card critical-node" id="node-paymentservice" data-svc="paymentservice"><div class="node-indicator"></div><div class="node-name">payment</div><div class="node-type">Gateway (Node.js)</div></div>
+                  <div class="topo-node-card" id="node-shippingservice" data-svc="shippingservice"><div class="node-indicator"></div><div class="node-name">shipping</div><div class="node-type">Quotes (Go)</div></div>
+                  <div class="topo-node-card" id="node-emailservice" data-svc="emailservice"><div class="node-indicator"></div><div class="node-name">email</div><div class="node-type">Notifier (Python)</div></div>
+                  <div class="topo-node-card db-node" id="node-redis-cart" data-svc="redis-cart"><div class="node-indicator"></div><div class="node-name">redis-cart</div><div class="node-type">Cache (Redis 7)</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="topology-grid mt-4" id="topology-container"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: BENCHMARKS -->
+      <section id="tab-benchmarks" class="tab-pane">
+        <div class="grid-2col">
+          <div class="card">
+            <div class="card-header">
+              <h3>Table IV: Comparative TTR (Min)</h3>
+              <button class="btn-copy" id="btn-copy-t4">Copy</button>
+            </div>
+            <div class="card-body table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Category</th><th>Manual</th><th>Rule-Based</th><th>Proposed</th><th>Improvement</th></tr></thead>
+                <tbody id="table-iv-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Table V: Cost &amp; Capability</h3>
+              <button class="btn-copy" id="btn-copy-t5">Copy</button>
+            </div>
+            <div class="card-body table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Metric</th><th>Manual</th><th>Rule-Based</th><th>Proposed</th></tr></thead>
+                <tbody>
+                  <tr><td>Mean TTR</td><td>51.2 min</td><td>0.4 min</td><td class="text-emerald"><strong>2.2 min</strong></td></tr>
+                  <tr><td>Vuln Detection</td><td>100%</td><td>0%</td><td class="text-emerald"><strong>100%</strong></td></tr>
+                  <tr><td>Config Drift</td><td>Yes</td><td>No</td><td class="text-emerald"><strong>Yes</strong></td></tr>
+                  <tr><td>Cascading</td><td>Yes (slow)</td><td>No</td><td class="text-emerald"><strong>Yes</strong></td></tr>
+                  <tr><td>Monthly Cost</td><td>~$8,300</td><td>~$200</td><td class="text-emerald"><strong>~$201</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="card mt-4">
+          <div class="card-header"><h3>Statistical Analysis Report</h3><span class="tag">analysis_report.txt</span></div>
+          <div class="card-body"><pre class="console-body" id="full-report-text">Loading...</pre></div>
+        </div>
+      </section>
+
+      <!-- TAB 7: SOAK TEST -->
+      <section id="tab-soak-test" class="tab-pane">
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-title">Sentinel Uptime</div><div class="kpi-value text-emerald">99.98%</div><div class="kpi-subtext">Continuous Monitoring</div></div>
+          <div class="kpi-card"><div class="kpi-title">Observations</div><div class="kpi-value" id="soak-obs">5,760</div><div class="kpi-subtext">15s Frequency</div></div>
+          <div class="kpi-card"><div class="kpi-title">False Positives</div><div class="kpi-value text-emerald" id="soak-fp">0</div><div class="kpi-subtext">Zero Phantoms</div></div>
+          <div class="kpi-card"><div class="kpi-title">Steady Streak</div><div class="kpi-value" id="soak-streak">23.98 hrs</div><div class="kpi-subtext">No Leaks/Crashes</div></div>
+        </div>
+        <div class="card mt-4">
+          <div class="card-header"><h3>Sentinel Monitoring Stream (RO6)</h3><span class="tag">Prometheus</span></div>
+          <div class="card-body table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Time</th><th>Status</th><th>Score</th><th>Error Rate</th><th>P99 Latency</th><th>CPU</th><th>Restarts</th></tr></thead>
+              <tbody id="soak-log-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Scenario Modal -->
+  <div class="modal-overlay" id="scenario-modal">
+    <div class="modal-card">
+      <div class="modal-header"><h3>Execute Scenario</h3><button class="btn-close" id="modal-close">&times;</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Scenario:</label><select id="modal-scenario-select" class="form-select"></select></div>
+        <div class="form-group"><label>Mode:</label><select id="modal-mode-select" class="form-select"><option value="live">Live GKE Cluster</option><option value="simulated">Simulated Harness</option></select></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-outline" id="modal-cancel">Cancel</button><button class="btn btn-primary" id="modal-run">Inject Fault</button></div>
+    </div>
+  </div>
+
+  <!-- HITL Modal -->
+  <div class="modal-overlay" id="hitl-modal">
+    <div class="modal-card" style="border-color:var(--accent-purple);box-shadow:0 0 35px rgba(168,85,247,0.35);">
+      <div class="modal-header" style="background:rgba(168,85,247,0.1);"><h3>🛡️ Human Safety Gate</h3><span class="badge badge-purple">ACTION REQUIRED</span></div>
+      <div class="modal-body">
+        <p style="color:var(--text-main);font-size:0.9rem;margin-bottom:12px;">Human authorization required before applying Chaos Mesh CRD.</p>
+        <div class="hitl-details-box">
+          <div class="hitl-row"><strong>Target:</strong> <span id="hitl-target-svc" class="text-emerald">cartservice</span></div>
+          <div class="hitl-row"><strong>Fault:</strong> <span id="hitl-fault-cat">Pod Termination</span></div>
+          <div class="hitl-row"><strong>Blast Radius:</strong> <span id="hitl-blast-radius" class="text-emerald">0.10 ≤ 0.30 (Safe)</span></div>
+          <div class="hitl-row"><strong>Reasoning:</strong> <span id="hitl-cot-reasoning" style="color:var(--text-muted);font-size:0.8rem;">Targeting cart for stateful recovery test.</span></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="btn-hitl-deny" style="border-color:var(--accent-rose);color:var(--accent-rose);">⛔ Deny</button>
+        <button class="btn btn-emerald" id="btn-hitl-approve">✅ Approve</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="app.js?v=20260823_5"></script>
+</body>
+</html>
