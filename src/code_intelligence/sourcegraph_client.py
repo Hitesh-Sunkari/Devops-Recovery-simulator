@@ -265,9 +265,16 @@ class SourcegraphClient:
         """Parse Sourcegraph event-stream search response."""
         results: List[CodeSearchResult] = []
         try:
-            for line in resp.iter_lines(decode_unicode=True):
+            for raw_line in resp.iter_lines():
                 if len(results) >= limit:
                     break
+                if raw_line is None:
+                    continue
+                if isinstance(raw_line, bytes):
+                    line = raw_line.decode("utf-8", errors="replace").strip()
+                else:
+                    line = str(raw_line).strip()
+
                 if not line or not line.startswith("data:"):
                     continue
                 raw = line[5:].strip()
@@ -278,25 +285,41 @@ class SourcegraphClient:
                 except json.JSONDecodeError:
                     continue
 
-                for match in payload.get("Results", []):
+                if isinstance(payload, list):
+                    matches = payload
+                elif isinstance(payload, dict):
+                    matches = payload.get("Results") or payload.get("results") or []
+                else:
+                    matches = []
+
+                for match in matches:
                     if len(results) >= limit:
                         break
+                    if not isinstance(match, dict):
+                        continue
                     try:
-                        fm = match.get("file", {})
-                        file_path = fm.get("path", "")
-                        repo = fm.get("repository", {}).get("name", "")
-                        lm = match.get("lineMatches", [])
+                        fm = match.get("file") if isinstance(match.get("file"), dict) else {}
+                        file_path = match.get("path") or fm.get("path", "")
+                        repo = match.get("repository") or fm.get("repository", {}).get("name", "")
+                        lm = match.get("lineMatches") or match.get("matches") or []
+                        if not lm and match.get("line"):
+                            lm = [{"line": match.get("line"), "lineNumber": match.get("lineNumber", 1)}]
+
                         for lmatch in lm:
+                            lineno = lmatch.get("lineNumber", 1)
+                            snippet = lmatch.get("preview") or lmatch.get("line") or ""
                             results.append(CodeSearchResult(
-                                repository=repo,
-                                file_path=file_path,
-                                line_start=lmatch.get("lineNumber", 0) + 1,
-                                line_end=lmatch.get("lineNumber", 0) + 1,
-                                snippet=lmatch.get("preview", "").strip(),
+                                repository=str(repo),
+                                file_path=str(file_path),
+                                line_start=int(lineno),
+                                line_end=int(lineno),
+                                snippet=str(snippet).strip(),
                                 relevance=0.80,
                                 source="sourcegraph",
                             ))
-                    except (KeyError, TypeError):
+                            if len(results) >= limit:
+                                break
+                    except (KeyError, TypeError, ValueError):
                         continue
         except Exception as e:
             logger.warning("Stream parse error: %s", type(e).__name__)

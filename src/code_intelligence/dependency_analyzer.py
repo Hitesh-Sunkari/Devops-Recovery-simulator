@@ -85,7 +85,7 @@ class DependencyAnalyzer:
     def get_transitive_dependents(self, module_name: str, max_depth: int = 4) -> List[str]:
         """BFS: files that transitively depend on module_name."""
         visited: Set[str] = set()
-        frontier = {module_name}
+        frontier = {module_name, module_name.removesuffix(".py"), Path(module_name).stem}
         graph = self.build_dependency_graph()
         # Build reverse graph: module → files that import it
         reverse: Dict[str, List[str]] = {}
@@ -96,10 +96,12 @@ class DependencyAnalyzer:
         for _ in range(max_depth):
             next_frontier: Set[str] = set()
             for node in frontier:
-                for dep_file in reverse.get(node, []):
-                    if dep_file not in visited:
-                        visited.add(dep_file)
-                        next_frontier.add(dep_file)
+                candidates = [node, node.removesuffix(".py"), Path(node).stem]
+                for cand in candidates:
+                    for dep_file in reverse.get(cand, []):
+                        if dep_file not in visited:
+                            visited.add(dep_file)
+                            next_frontier.add(dep_file)
             frontier = next_frontier
             if not frontier:
                 break

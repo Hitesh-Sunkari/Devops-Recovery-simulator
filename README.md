@@ -30,6 +30,38 @@ Empirical evaluation across **20 rigorous experimental scenarios** against Googl
 
 ---
 
+## DevOps Recovery Simulator Extension
+
+This repository extends the original Multi-Agent Chaos Framework with a
+DevOps Recovery Simulator that adds code intelligence, providing a bridge
+between code changes and runtime failure investigation.
+
+### Baseline (inherited from reference framework)
+- Multi-agent chaos engineering (Adversary / Sentinel / Remediation / Anomaly Detector)
+- LangGraph FSM orchestration
+- Chaos Mesh fault injection
+- Prometheus monitoring + RCA
+- Kubernetes autonomous remediation
+- 5-layer safety system
+
+### Phase 2 — Current Extension: Code Intelligence
+- Local AST-based code search and symbol analysis
+- Sourcegraph adapter (optional, falls back to local)
+- Git change impact analysis
+- CLI: `python main.py code search|symbol|refs|deps|impact`
+- Subsystem documentation: [`docs/code_intelligence.md`](docs/code_intelligence.md)
+- Integration demonstration: `python examples/code_intelligence_demo.py`
+
+### Roadmap
+- Phase 3: RAG + ChromaDB
+- Phase 4: GitHub Actions CI/CD
+- Phase 5: AI Test Generation
+- Phase 6: Code-to-Runtime Causal Correlation
+- Phase 7: Experimental Recovery Validation
+- Phase 8: Human Approval + Knowledge Loop
+
+---
+
 ## 🏛️ System Architecture
 
 ```

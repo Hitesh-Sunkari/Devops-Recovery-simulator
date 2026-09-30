@@ -39,12 +39,21 @@ class GitAnalyzer:
     # ------------------------------------------------------------------ #
 
     def is_git_repo(self) -> bool:
-        """Return True if repo_root is inside a Git repository."""
+        """Return True if repo_root itself is a Git repository root or worktree."""
         if self._is_git is not None:
             return self._is_git
-        result = self._run(["git", "rev-parse", "--is-inside-work-tree"])
-        self._is_git = result is not None and result.strip() == "true"
-        return self._is_git
+        git_dir = Path(self.repo_root) / ".git"
+        if git_dir.exists():
+            self._is_git = True
+            return True
+        result = self._run(["git", "rev-parse", "--show-toplevel"])
+        if result:
+            top_level = Path(result.strip()).resolve()
+            if top_level == Path(self.repo_root).resolve():
+                self._is_git = True
+                return True
+        self._is_git = False
+        return False
 
     def get_current_commit(self) -> Optional[str]:
         """Return the current HEAD commit SHA, or None if unavailable."""
