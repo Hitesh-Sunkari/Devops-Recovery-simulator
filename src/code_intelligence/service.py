@@ -152,6 +152,13 @@ class CodeIntelligenceService:
             self._symbol_index.build(self.config.repo_root)
         return self._symbol_index.find_symbols(query, kind=kind)
 
+    def search_symbols(self, query: str, limit: Optional[int] = None) -> List[SymbolInfo]:
+        """Search code symbols matching query, with optional limit."""
+        results = self.find_symbols(query)
+        if limit is not None and isinstance(limit, int):
+            return results[:limit]
+        return results
+
     def find_references(self, symbol_name: str) -> List[ReferenceInfo]:
         """Find occurrences/references of a symbol across the repository."""
         if not symbol_name:

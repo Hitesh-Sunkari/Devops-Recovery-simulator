@@ -1,0 +1,2124 @@
+[
+  {
+    "doc_id": "rb-pod-termination-01",
+    "title": "Pod Termination & CrashLoopBackOff Recovery Runbook",
+    "category": "runbook",
+    "content": "When a microservice pod terminates abruptly or encounters unhandled SIGKILL/OOM, verify whether deployment replicas remain active. Apply 'kubectl rollout restart deployment/<service>' to trigger an orderly RollingUpdate. If an unready pod persists, replace that single unready replica while preserving healthy instances. Verify readiness probes succeed before declaring recovery.",
+    "source_repo": null,
+    "target_service": null,
+    "applicable_services": [],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "kubectl rollout restart deployment/{target_service}",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "risk": "LOW",
+      "remediation_category": "restart_based"
+    },
+    "created_at": "2026-10-27T19:52:16.726590+00:00"
+  },
+  {
+    "doc_id": "rb-network-latency-02",
+    "title": "Network Latency & Upstream Timeout Remediation Policy",
+    "category": "policy",
+    "content": "Severe latency spikes (>400ms p99) between microservices indicate synthetic delay injection, flapping Istio sidecars, or network interface bottlenecks. First terminate active NetworkChaos custom resources targeting the service label. If latency persists, recycle the ingress pod to reset TCP connection pools and check service endpoints.",
+    "source_repo": null,
+    "target_service": null,
+    "applicable_services": [],
+    "fault_category": "network_latency",
+    "applicable_faults": [
+      "network_latency"
+    ],
+    "recommended_remediation": "delete active network_chaos CRD and verify connection pools",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "risk": "MINIMAL",
+      "remediation_category": "crd_remediation"
+    },
+    "created_at": "2026-10-27T19:52:16.726590+00:00"
+  },
+  {
+    "doc_id": "rb-resource-exhaustion-03",
+    "title": "CPU/Memory Resource Starvation Mitigation Runbook",
+    "category": "runbook",
+    "content": "Sustained CPU saturation (>85%) or memory leaks cause queue buildup and 504 Gateway Timeouts. First scale deployment replicas horizontally by +1 to distribute client load. Simultaneously terminate active StressChaos stressors. If memory limits are exceeded, verify container LimitRanges and restart the degraded deployment to clear accumulated buffers.",
+    "source_repo": null,
+    "target_service": null,
+    "applicable_services": [],
+    "fault_category": "resource_exhaustion",
+    "applicable_faults": [
+      "resource_exhaustion"
+    ],
+    "recommended_remediation": "kubectl scale deployment/{target_service} --replicas={replicas+1} and clean stressors",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "risk": "LOW",
+      "remediation_category": "horizontal_scaling"
+    },
+    "created_at": "2026-10-27T19:52:16.726590+00:00"
+  },
+  {
+    "doc_id": "rb-packet-loss-04",
+    "title": "High Packet Loss & RPC Retry Cascade Policy",
+    "category": "policy",
+    "content": "Packet loss rates exceeding 15% cause exponential gRPC backoff and degraded downstream dependencies. Immediately inspect and remove any NetworkChaos packet loss rules applied to the service namespace. Perform a readiness check on the pod network interface to verify round-trip latency returns below 50ms.",
+    "source_repo": null,
+    "target_service": null,
+    "applicable_services": [],
+    "fault_category": "packet_loss",
+    "applicable_faults": [
+      "packet_loss"
+    ],
+    "recommended_remediation": "delete network_chaos loss CRD and verify gRPC ping",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "risk": "MINIMAL",
+      "remediation_category": "crd_remediation"
+    },
+    "created_at": "2026-10-27T19:52:16.726590+00:00"
+  },
+  {
+    "doc_id": "rb-config-drift-05",
+    "title": "Configuration Drift & Corrupted Environment Variable Reversion",
+    "category": "runbook",
+    "content": "Configuration mutations (such as corrupted PORT, invalid DB hosts, or malformed ConfigMaps) cause immediate CrashLoopBackOff that cannot be cured by simple pod restarts. Compare the live active deployment spec with the baseline repository manifest using Code Intelligence AST diffing. Extract corrupted parameters (e.g. PORT=99999 or CHAOS_DRIFT_INJECTED) and apply a corrected AppsV1 patch. Run a server-side dry-run before applying the patch to guarantee zero manifest schema errors.",
+    "source_repo": null,
+    "target_service": null,
+    "applicable_services": [],
+    "fault_category": "configuration_drift",
+    "applicable_faults": [
+      "configuration_drift"
+    ],
+    "recommended_remediation": "apply corrected AppsV1 deployment patch restoring baseline env vars",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "risk": "LOW",
+      "remediation_category": "configuration_based"
+    },
+    "created_at": "2026-10-27T19:52:16.726590+00:00"
+  },
+  {
+    "doc_id": "rb-emergent-06",
+    "title": "Emergent & Novel Failure Adaptive Remediation Policy",
+    "category": "policy",
+    "content": "For novel, multi-tier failure patterns not matching classic categories, the Recovery Agent formulates adaptive typed operations bounded by strict safety validation. All commands must include explicit namespace flags, never invoke shell deletion of root namespaces, and pass server-side dry-run validation.",
+    "source_repo": null,
+    "target_service": null,
+    "applicable_services": [],
+    "fault_category": "emergent",
+    "applicable_faults": [
+      "emergent"
+    ],
+    "recommended_remediation": "apply validated typed remediation within namespace boundary",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "risk": "MEDIUM",
+      "remediation_category": "dynamic"
+    },
+    "created_at": "2026-10-27T19:52:16.726590+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-verified-memory",
+    "title": "Verified Incident Recovery: frontend (network_latency)",
+    "category": "incident_history",
+    "content": "Past Verified Incident [exp-verified-memory]:\nTarget Microservice: frontend\nFault Injected: network_latency\nObserved Symptoms: Error rate drop, latency elevation.\nApplied Recovery Action: clear_chaos_mesh_fault\nEmpirical Time to Recovery: 18.0 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: sandbox-rec-4\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "network_latency",
+    "applicable_faults": [
+      "network_latency"
+    ],
+    "recommended_remediation": "clear_chaos_mesh_fault",
+    "verified": true,
+    "empirical_ttr_seconds": 18.0,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-verified-memory",
+      "ttr_seconds": 18.0,
+      "operator": "sre"
+    },
+    "created_at": "2026-10-27T19:52:23.430104+00:00"
+  },
+  {
+    "doc_id": "TEST-DOC-01",
+    "title": "Test Custom Ingest",
+    "category": "runbook",
+    "content": "Step 1: Check memory usage. Step 2: Restart target pod.",
+    "source_repo": null,
+    "target_service": null,
+    "applicable_services": [],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": null,
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {},
+    "created_at": "2026-12-03T04:59:29.754755+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-950c4ae2",
+    "title": "Verified Incident Recovery: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Verified Incident [exp-950c4ae2]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency elevation.\nApplied Recovery Action: Restarted degraded pods for frontend\nEmpirical Time to Recovery: 0.0 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-sandbox-8ec39cfe\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "Restarted degraded pods for frontend",
+    "verified": true,
+    "empirical_ttr_seconds": 0.0,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-950c4ae2",
+      "ttr_seconds": 0.0,
+      "operator": "test-operator"
+    },
+    "created_at": "2026-10-27T19:56:36.550845+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-8ce710ed",
+    "title": "Verified Incident Recovery: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Verified Incident [exp-8ce710ed]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency elevation.\nApplied Recovery Action: Restarted degraded pods for frontend\nEmpirical Time to Recovery: 0.0 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-sandbox-7b29d656\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "Restarted degraded pods for frontend",
+    "verified": true,
+    "empirical_ttr_seconds": 0.0,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-8ce710ed",
+      "ttr_seconds": 0.0,
+      "operator": "test-operator"
+    },
+    "created_at": "2026-10-28T13:44:06.692265+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-7810bd9d",
+    "title": "Verified Incident Recovery: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Verified Incident [exp-7810bd9d]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency elevation.\nApplied Recovery Action: Restarted degraded pods for frontend\nEmpirical Time to Recovery: 0.0 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-sandbox-8e0dec71\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "Restarted degraded pods for frontend",
+    "verified": true,
+    "empirical_ttr_seconds": 0.0,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-7810bd9d",
+      "ttr_seconds": 0.0,
+      "operator": "test-operator"
+    },
+    "created_at": "2026-10-28T17:50:55.063134+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-b3c3afae",
+    "title": "Verified Incident Recovery: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Verified Incident [exp-b3c3afae]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency elevation.\nApplied Recovery Action: Restarted degraded pods for frontend\nEmpirical Time to Recovery: 0.0 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-sandbox-245a5e06\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "Restarted degraded pods for frontend",
+    "verified": true,
+    "empirical_ttr_seconds": 0.0,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-b3c3afae",
+      "ttr_seconds": 0.0,
+      "operator": "test-operator"
+    },
+    "created_at": "2026-10-28T18:32:10.094569+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-cc38fb26",
+    "title": "Verified Incident Recovery: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Verified Incident [exp-cc38fb26]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency elevation.\nApplied Recovery Action: Restarted degraded pods for frontend\nEmpirical Time to Recovery: 0.0 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-sandbox-a9ec1c8d\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "Restarted degraded pods for frontend",
+    "verified": true,
+    "empirical_ttr_seconds": 0.0,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-cc38fb26",
+      "ttr_seconds": 0.0,
+      "operator": "test-operator"
+    },
+    "created_at": "2026-10-28T19:00:52.187068+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-4503de58",
+    "title": "Verified Incident Recovery: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Verified Incident [exp-4503de58]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency elevation.\nApplied Recovery Action: Restarted degraded pods for frontend\nEmpirical Time to Recovery: 0.0 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-sandbox-d5fb9fc5\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "Restarted degraded pods for frontend",
+    "verified": true,
+    "empirical_ttr_seconds": 0.0,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-4503de58",
+      "ttr_seconds": 0.0,
+      "operator": "test-operator"
+    },
+    "created_at": "2026-10-28T19:02:45.483129+00:00"
+  },
+  {
+    "doc_id": "mem-inc-harness-pod_termination-01-1793216773",
+    "title": "Simulated Incident Recovery Exemplar: cartservice (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [harness-pod_termination-01-1793216773] (SIMULATED):\nTarget Microservice: cartservice\nFault Injected: pod_termination\nExecution Mode: Simulated\nObserved Symptoms: Error rate drop, latency elevation verified in telemetry.\nApplied Recovery Action: simulated wall-clock 232.98s\nEmpirical Time to Recovery: 15 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "cartservice",
+    "applicable_services": [
+      "cartservice"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "simulated wall-clock 232.98s",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "harness-pod_termination-01-1793216773",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-10-28T19:46:13.778230+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-95d5f30e",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-95d5f30e] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nObserved Symptoms: Error rate drop, latency elevation verified in telemetry.\nApplied Recovery Action: Restarted degraded pods for frontend\nEmpirical Time to Recovery: 0.0 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-sandbox-0462c4f9\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "Restarted degraded pods for frontend",
+    "verified": false,
+    "empirical_ttr_seconds": 0.0,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-95d5f30e",
+      "ttr_seconds": 0.0,
+      "operator": "test-operator",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-10-28T19:47:42.409606+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-878e9b56",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-878e9b56] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nObserved Symptoms: Error rate drop, latency elevation verified in telemetry.\nApplied Recovery Action: Restarted degraded pods for frontend\nEmpirical Time to Recovery: 0.0 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-sandbox-52ef8fe5\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "Restarted degraded pods for frontend",
+    "verified": false,
+    "empirical_ttr_seconds": 0.0,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-878e9b56",
+      "ttr_seconds": 0.0,
+      "operator": "test-operator",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-10-28T19:49:58.482335+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-9c26a946",
+    "title": "Verified Live Incident Recovery: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-9c26a946] (LIVE CLUSTER):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Live Kubernetes Cluster\nObserved Symptoms: Error rate drop, latency elevation verified in telemetry.\nApplied Recovery Action: Restarted degraded pods for frontend\nEmpirical Time to Recovery: 0.0 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-sandbox-e197bca6\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "Restarted degraded pods for frontend",
+    "verified": true,
+    "empirical_ttr_seconds": 0.0,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-9c26a946",
+      "ttr_seconds": 0.0,
+      "operator": "test-operator",
+      "is_simulated": false,
+      "execution_mode": "live"
+    },
+    "created_at": "2026-10-28T19:52:04.700189+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-7f6c7974",
+    "title": "Verified Live Incident Recovery: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-7f6c7974] (LIVE CLUSTER):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Live Kubernetes Cluster\nObserved Symptoms: Error rate drop, latency elevation verified in telemetry.\nApplied Recovery Action: Restarted degraded pods for frontend\nEmpirical Time to Recovery: 0.0 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-sandbox-ea807c7b\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "Restarted degraded pods for frontend",
+    "verified": true,
+    "empirical_ttr_seconds": 0.0,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-7f6c7974",
+      "ttr_seconds": 0.0,
+      "operator": "test-operator",
+      "is_simulated": false,
+      "execution_mode": "live"
+    },
+    "created_at": "2026-10-28T19:52:51.520838+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-0223f48d",
+    "title": "Verified Live Incident Recovery: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-0223f48d] (LIVE CLUSTER):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Live Kubernetes Cluster\nObserved Symptoms: Error rate drop, latency elevation verified in telemetry.\nApplied Recovery Action: Restarted degraded pods for frontend\nEmpirical Time to Recovery: 0.0 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-sandbox-55140181\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "Restarted degraded pods for frontend",
+    "verified": true,
+    "empirical_ttr_seconds": 0.0,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-0223f48d",
+      "ttr_seconds": 0.0,
+      "operator": "test-operator",
+      "is_simulated": false,
+      "execution_mode": "live"
+    },
+    "created_at": "2026-10-28T19:54:52.116039+00:00"
+  },
+  {
+    "doc_id": "mem-inc-harness-network_latency-01-1793217709",
+    "title": "Simulated Incident Recovery Exemplar: paymentservice (network_latency)",
+    "category": "incident_history",
+    "content": "Past Incident [harness-network_latency-01-1793217709] (SIMULATED):\nTarget Microservice: paymentservice\nFault Injected: network_latency\nExecution Mode: Simulated\nObserved Symptoms: Error rate drop, latency elevation verified in telemetry.\nApplied Recovery Action: simulated wall-clock 16.97s\nEmpirical Time to Recovery: 15 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "paymentservice",
+    "applicable_services": [
+      "paymentservice"
+    ],
+    "fault_category": "network_latency",
+    "applicable_faults": [
+      "network_latency"
+    ],
+    "recommended_remediation": "simulated wall-clock 16.97s",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "harness-network_latency-01-1793217709",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-10-28T20:01:49.019315+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-940291d3",
+    "title": "Verified Live Incident Recovery: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-940291d3] (LIVE CLUSTER):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Live Kubernetes Cluster\nObserved Symptoms: Error rate drop, latency elevation verified in telemetry.\nApplied Recovery Action: Restarted degraded pods for frontend\nEmpirical Time to Recovery: 0.0 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-sandbox-04cd261e\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "Restarted degraded pods for frontend",
+    "verified": true,
+    "empirical_ttr_seconds": 0.0,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-940291d3",
+      "ttr_seconds": 0.0,
+      "operator": "test-operator",
+      "is_simulated": false,
+      "execution_mode": "live"
+    },
+    "created_at": "2026-10-28T20:28:18.779107+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-018aae8d",
+    "title": "Verified Live Incident Recovery: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-018aae8d] (LIVE CLUSTER):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Live Kubernetes Cluster\nObserved Symptoms: Error rate drop, latency elevation verified in telemetry.\nApplied Recovery Action: Restarted degraded pods for frontend\nEmpirical Time to Recovery: 0.0 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-sandbox-9b8fa445\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "Restarted degraded pods for frontend",
+    "verified": true,
+    "empirical_ttr_seconds": 0.0,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-018aae8d",
+      "ttr_seconds": 0.0,
+      "operator": "test-operator",
+      "is_simulated": false,
+      "execution_mode": "live"
+    },
+    "created_at": "2026-10-28T20:33:47.418578+00:00"
+  },
+  {
+    "doc_id": "mem-inc-harness-network_latency-01-1793219751",
+    "title": "Simulated Incident Recovery Exemplar: paymentservice (network_latency)",
+    "category": "incident_history",
+    "content": "Past Incident [harness-network_latency-01-1793219751] (SIMULATED):\nTarget Microservice: paymentservice\nFault Injected: network_latency\nExecution Mode: Simulated\nObserved Symptoms: Error rate drop, latency elevation verified in telemetry.\nApplied Recovery Action: simulated wall-clock 17.66s\nEmpirical Time to Recovery: 15 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "paymentservice",
+    "applicable_services": [
+      "paymentservice"
+    ],
+    "fault_category": "network_latency",
+    "applicable_faults": [
+      "network_latency"
+    ],
+    "recommended_remediation": "simulated wall-clock 17.66s",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "harness-network_latency-01-1793219751",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-10-28T20:35:51.061645+00:00"
+  },
+  {
+    "doc_id": "mem-inc-harness-packet_loss-01-1793220398",
+    "title": "Simulated Incident Recovery Exemplar: emailservice (packet_loss)",
+    "category": "incident_history",
+    "content": "Past Incident [harness-packet_loss-01-1793220398] (SIMULATED):\nTarget Microservice: emailservice\nFault Injected: packet_loss\nExecution Mode: Simulated\nObserved Symptoms: Error rate drop, latency elevation verified in telemetry.\nApplied Recovery Action: simulated wall-clock 46.42s\nEmpirical Time to Recovery: 15 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "emailservice",
+    "applicable_services": [
+      "emailservice"
+    ],
+    "fault_category": "packet_loss",
+    "applicable_faults": [
+      "packet_loss"
+    ],
+    "recommended_remediation": "simulated wall-clock 46.42s",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "harness-packet_loss-01-1793220398",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-10-28T20:46:39.000810+00:00"
+  },
+  {
+    "doc_id": "mem-inc-harness-network_latency-01-1793220784",
+    "title": "Verified Live Incident Recovery: paymentservice (network_latency)",
+    "category": "incident_history",
+    "content": "Past Incident [harness-network_latency-01-1793220784] (LIVE CLUSTER):\nTarget Microservice: paymentservice\nFault Injected: network_latency\nExecution Mode: Live Kubernetes Cluster\nObserved Symptoms: Error rate drop, latency elevation verified in telemetry.\nApplied Recovery Action: Typed remediation applied\nEmpirical Time to Recovery: 16.91 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "paymentservice",
+    "applicable_services": [
+      "paymentservice"
+    ],
+    "fault_category": "network_latency",
+    "applicable_faults": [
+      "network_latency"
+    ],
+    "recommended_remediation": "Typed remediation applied",
+    "verified": true,
+    "empirical_ttr_seconds": 16.91,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "harness-network_latency-01-1793220784",
+      "ttr_seconds": 16.91,
+      "operator": "harness",
+      "is_simulated": false,
+      "execution_mode": "live"
+    },
+    "created_at": "2026-10-28T20:53:04.907702+00:00"
+  },
+  {
+    "doc_id": "mem-inc-harness-network_latency-01-1793224444",
+    "title": "Verified Live Incident Recovery: paymentservice (network_latency)",
+    "category": "incident_history",
+    "content": "Past Incident [harness-network_latency-01-1793224444] (LIVE CLUSTER):\nTarget Microservice: paymentservice\nFault Injected: network_latency\nExecution Mode: Live Kubernetes Cluster\nObserved Symptoms: Error rate drop, latency elevation verified in telemetry.\nApplied Recovery Action: Typed remediation applied\nEmpirical Time to Recovery: 15.89 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "paymentservice",
+    "applicable_services": [
+      "paymentservice"
+    ],
+    "fault_category": "network_latency",
+    "applicable_faults": [
+      "network_latency"
+    ],
+    "recommended_remediation": "Typed remediation applied",
+    "verified": true,
+    "empirical_ttr_seconds": 15.89,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "harness-network_latency-01-1793224444",
+      "ttr_seconds": 15.89,
+      "operator": "harness",
+      "is_simulated": false,
+      "execution_mode": "live"
+    },
+    "created_at": "2026-10-28T21:54:04.276574+00:00"
+  },
+  {
+    "doc_id": "mem-inc-harness-configuration_drift-01-1793225552",
+    "title": "Verified Live Incident Recovery: currencyservice (configuration_drift)",
+    "category": "incident_history",
+    "content": "Past Incident [harness-configuration_drift-01-1793225552] (LIVE CLUSTER):\nTarget Microservice: currencyservice\nFault Injected: configuration_drift\nExecution Mode: Live Kubernetes Cluster\nObserved Symptoms: Error rate drop, latency elevation verified in telemetry.\nApplied Recovery Action: Typed remediation applied\nEmpirical Time to Recovery: 14.53 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "currencyservice",
+    "applicable_services": [
+      "currencyservice"
+    ],
+    "fault_category": "configuration_drift",
+    "applicable_faults": [
+      "configuration_drift"
+    ],
+    "recommended_remediation": "Typed remediation applied",
+    "verified": true,
+    "empirical_ttr_seconds": 14.53,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "harness-configuration_drift-01-1793225552",
+      "ttr_seconds": 14.53,
+      "operator": "harness",
+      "is_simulated": false,
+      "execution_mode": "live"
+    },
+    "created_at": "2026-10-28T22:12:32.343309+00:00"
+  },
+  {
+    "doc_id": "mem-inc-harness-pod_termination-01-1793225659",
+    "title": "Verified Live Incident Recovery: cartservice (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [harness-pod_termination-01-1793225659] (LIVE CLUSTER):\nTarget Microservice: cartservice\nFault Injected: pod_termination\nExecution Mode: Live Kubernetes Cluster\nObserved Symptoms: Error rate drop, latency elevation verified in telemetry.\nApplied Recovery Action: Typed remediation applied\nEmpirical Time to Recovery: 63.51 seconds\nValidation Status: Passed with steady state verified post-incident.\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "cartservice",
+    "applicable_services": [
+      "cartservice"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "Typed remediation applied",
+    "verified": true,
+    "empirical_ttr_seconds": 63.51,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "harness-pod_termination-01-1793225659",
+      "ttr_seconds": 63.51,
+      "operator": "harness",
+      "is_simulated": false,
+      "execution_mode": "live"
+    },
+    "created_at": "2026-10-28T22:14:19.332091+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-b7a4aabf",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-b7a4aabf] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=67.90213953903293 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.31301498425945223\nRecovery telemetry: p99=79.81463980574404 ms, error_rate=0.0\nApplied Recovery Action: kubectl delete pod -l app=frontend\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "kubectl delete pod -l app=frontend",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-b7a4aabf",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-10-28T22:19:20.276854+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-3a6c5d62",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-3a6c5d62] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=63.63456937138626 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.3033141358094411\nRecovery telemetry: p99=79.56388395347459 ms, error_rate=0.0\nApplied Recovery Action: kubectl delete pod -l app=frontend\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "kubectl delete pod -l app=frontend",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-3a6c5d62",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-10-28T22:20:22.446466+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-e511214e",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-e511214e] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=49.036871544678526 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.30995865572117376\nRecovery telemetry: p99=74.62309423005854 ms, error_rate=0.0\nApplied Recovery Action: kubectl delete pod -l app=frontend\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "kubectl delete pod -l app=frontend",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-e511214e",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-10-28T22:22:48.690511+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-703821cb",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-703821cb] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=46.416041685442146 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.2978830311213263\nRecovery telemetry: p99=52.015713202435805 ms, error_rate=0.0\nApplied Recovery Action: kubectl delete pod -l app=frontend\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "kubectl delete pod -l app=frontend",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-703821cb",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-10-28T22:24:54.426005+00:00"
+  },
+  {
+    "doc_id": "mem-inc-pod_termination-01",
+    "title": "Simulated Incident Recovery Exemplar: cartservice (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [pod_termination-01] (SIMULATED):\nTarget Microservice: cartservice\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=50.67271789927344 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.3017739677234297\nRecovery telemetry: p99=46.081719416429124 ms, error_rate=0.0\nApplied Recovery Action: SIMULATOR: FaultSimulator.remediate(restart_based) returned True\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "cartservice",
+    "applicable_services": [
+      "cartservice"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "pod_termination-01",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-11-22T12:59:45.409887+00:00"
+  },
+  {
+    "doc_id": "mem-inc-configuration_drift-01",
+    "title": "Simulated Incident Recovery Exemplar: currencyservice (configuration_drift)",
+    "category": "incident_history",
+    "content": "Past Incident [configuration_drift-01] (SIMULATED):\nTarget Microservice: currencyservice\nFault Injected: configuration_drift\nExecution Mode: Simulated\nPre-fault telemetry: p99=86.68443586721897 ms, error_rate=0.0\nFault-period telemetry: p99=810.0 ms, error_rate=0.3443992865751662\nRecovery telemetry: p99=50.3186447151363 ms, error_rate=0.0\nApplied Recovery Action: SIMULATOR: FaultSimulator.remediate(configuration_based) returned True\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "currencyservice",
+    "applicable_services": [
+      "currencyservice"
+    ],
+    "fault_category": "configuration_drift",
+    "applicable_faults": [
+      "configuration_drift"
+    ],
+    "recommended_remediation": "SIMULATOR: FaultSimulator.remediate(configuration_based) returned True",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "configuration_drift-01",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-11-15T17:44:38.394154+00:00"
+  },
+  {
+    "doc_id": "mem-inc-resource_exhaustion-03",
+    "title": "Simulated Incident Recovery Exemplar: cartservice (resource_exhaustion)",
+    "category": "incident_history",
+    "content": "Past Incident [resource_exhaustion-03] (SIMULATED):\nTarget Microservice: cartservice\nFault Injected: resource_exhaustion\nExecution Mode: Simulated\nPre-fault telemetry: p99=57.33099783057135 ms, error_rate=0.0\nFault-period telemetry: p99=682.5 ms, error_rate=0.25957282192166614\nRecovery telemetry: p99=40.61962351395391 ms, error_rate=0.0\nApplied Recovery Action: SIMULATOR: FaultSimulator.remediate(horizontal_scaling) returned True\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "cartservice",
+    "applicable_services": [
+      "cartservice"
+    ],
+    "fault_category": "resource_exhaustion",
+    "applicable_faults": [
+      "resource_exhaustion"
+    ],
+    "recommended_remediation": "SIMULATOR: FaultSimulator.remediate(horizontal_scaling) returned True",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "resource_exhaustion-03",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-10-29T00:16:04.472378+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-a97134ce",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-a97134ce] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=77.91584321027698 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.3140814145653057\nRecovery telemetry: p99=67.06313288190957 ms, error_rate=0.0\nApplied Recovery Action: SIMULATOR: FaultSimulator.remediate(restart_based) returned True\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-sandbox-51c99703\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-a97134ce",
+      "ttr_seconds": 15,
+      "operator": "test-operator",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-10-29T04:34:25.691992+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-810ce560",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-810ce560] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=62.300288381349446 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.31236849294562435\nRecovery telemetry: p99=70.736906568145 ms, error_rate=0.0\nApplied Recovery Action: SIMULATOR: FaultSimulator.remediate(restart_based) returned True\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-sandbox-796b34d4\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-810ce560",
+      "ttr_seconds": 15,
+      "operator": "test-operator",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-10-29T04:57:10.300724+00:00"
+  },
+  {
+    "doc_id": "mem-inc-network_latency-01",
+    "title": "Simulated Incident Recovery Exemplar: paymentservice (network_latency)",
+    "category": "incident_history",
+    "content": "Past Incident [network_latency-01] (SIMULATED):\nTarget Microservice: paymentservice\nFault Injected: network_latency\nExecution Mode: Simulated\nPre-fault telemetry: p99=65.15791840722027 ms, error_rate=0.0\nFault-period telemetry: p99=618.75 ms, error_rate=0.22125121272042114\nRecovery telemetry: p99=86.09379488132912 ms, error_rate=0.0\nApplied Recovery Action: SIMULATOR: FaultSimulator.remediate(restart_based) returned True\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "paymentservice",
+    "applicable_services": [
+      "paymentservice"
+    ],
+    "fault_category": "network_latency",
+    "applicable_faults": [
+      "network_latency"
+    ],
+    "recommended_remediation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "network_latency-01",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-10-29T06:16:43.873920+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-8c53944b",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-8c53944b] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=49.67387670180219 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.3111900231777911\nRecovery telemetry: p99=41.96673730031814 ms, error_rate=0.0\nApplied Recovery Action: SIMULATOR: FaultSimulator.remediate(restart_based) returned True\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-8c53944b",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-11-14T18:48:26.016379+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-be3758e4",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-be3758e4] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=64.01893107071085 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.309822524969882\nRecovery telemetry: p99=72.6454202234575 ms, error_rate=0.0\nApplied Recovery Action: SIMULATOR: FaultSimulator.remediate(restart_based) returned True\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-be3758e4",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-11-14T18:50:44.669682+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-194cf0b6",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-194cf0b6] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=80.46431431629696 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.2976564949787677\nRecovery telemetry: p99=71.66369429904827 ms, error_rate=0.0\nApplied Recovery Action: SIMULATOR: FaultSimulator.remediate(restart_based) returned True\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-sandbox-198b0fa7\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-194cf0b6",
+      "ttr_seconds": 15,
+      "operator": "test-operator",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-11-14T19:20:12.027121+00:00"
+  },
+  {
+    "doc_id": "arch-adservice",
+    "title": "Architecture Specification: adservice",
+    "category": "architecture_config",
+    "content": "Repository: local://online-boutique\nService: adservice\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService adservice with dependencies: standalone",
+    "source_repo": "local://online-boutique",
+    "target_service": "adservice",
+    "applicable_services": [
+      "adservice"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore adservice deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-15T20:07:08.292188+00:00"
+  },
+  {
+    "doc_id": "arch-cartservice",
+    "title": "Architecture Specification: cartservice",
+    "category": "architecture_config",
+    "content": "Repository: local://online-boutique\nService: cartservice\nConfigured Ports: [8080]\nExpected Environment Variables: ['REDIS_CART_SERVICE_ADDR']\nDeployment Manifest Overview:\nService cartservice with dependencies: redis-cart",
+    "source_repo": "local://online-boutique",
+    "target_service": "cartservice",
+    "applicable_services": [
+      "cartservice"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore cartservice deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": [
+        "REDIS_CART_SERVICE_ADDR"
+      ]
+    },
+    "created_at": "2026-11-15T20:07:08.304102+00:00"
+  },
+  {
+    "doc_id": "arch-checkoutservice",
+    "title": "Architecture Specification: checkoutservice",
+    "category": "architecture_config",
+    "content": "Repository: local://online-boutique\nService: checkoutservice\nConfigured Ports: [8080]\nExpected Environment Variables: ['CARTSERVICE_SERVICE_ADDR', 'CURRENCYSERVICE_SERVICE_ADDR', 'EMAILSERVICE_SERVICE_ADDR', 'PAYMENTSERVICE_SERVICE_ADDR', 'PRODUCTCATALOGSERVICE_SERVICE_ADDR', 'SHIPPINGSERVICE_SERVICE_ADDR']\nDeployment Manifest Overview:\nService checkoutservice with dependencies: cartservice, currencyservice, emailservice, paymentservice, productcatalogservice, shippingservice",
+    "source_repo": "local://online-boutique",
+    "target_service": "checkoutservice",
+    "applicable_services": [
+      "checkoutservice"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore checkoutservice deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": [
+        "CARTSERVICE_SERVICE_ADDR",
+        "CURRENCYSERVICE_SERVICE_ADDR",
+        "EMAILSERVICE_SERVICE_ADDR",
+        "PAYMENTSERVICE_SERVICE_ADDR",
+        "PRODUCTCATALOGSERVICE_SERVICE_ADDR",
+        "SHIPPINGSERVICE_SERVICE_ADDR"
+      ]
+    },
+    "created_at": "2026-11-15T20:07:08.323160+00:00"
+  },
+  {
+    "doc_id": "arch-currencyservice",
+    "title": "Architecture Specification: currencyservice",
+    "category": "architecture_config",
+    "content": "Repository: local://online-boutique\nService: currencyservice\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService currencyservice with dependencies: standalone",
+    "source_repo": "local://online-boutique",
+    "target_service": "currencyservice",
+    "applicable_services": [
+      "currencyservice"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore currencyservice deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-15T20:07:08.338827+00:00"
+  },
+  {
+    "doc_id": "arch-emailservice",
+    "title": "Architecture Specification: emailservice",
+    "category": "architecture_config",
+    "content": "Repository: local://online-boutique\nService: emailservice\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService emailservice with dependencies: standalone",
+    "source_repo": "local://online-boutique",
+    "target_service": "emailservice",
+    "applicable_services": [
+      "emailservice"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore emailservice deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-15T20:07:08.357729+00:00"
+  },
+  {
+    "doc_id": "arch-frontend",
+    "title": "Architecture Specification: frontend",
+    "category": "architecture_config",
+    "content": "Repository: local://online-boutique\nService: frontend\nConfigured Ports: [8080]\nExpected Environment Variables: ['ADSERVICE_SERVICE_ADDR', 'CARTSERVICE_SERVICE_ADDR', 'CHECKOUTSERVICE_SERVICE_ADDR', 'CURRENCYSERVICE_SERVICE_ADDR', 'PRODUCTCATALOGSERVICE_SERVICE_ADDR', 'RECOMMENDATIONSERVICE_SERVICE_ADDR', 'SHIPPINGSERVICE_SERVICE_ADDR']\nDeployment Manifest Overview:\nService frontend with dependencies: adservice, cartservice, checkoutservice, currencyservice, productcatalogservice, recommendationservice, shippingservice",
+    "source_repo": "local://online-boutique",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore frontend deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": [
+        "ADSERVICE_SERVICE_ADDR",
+        "CARTSERVICE_SERVICE_ADDR",
+        "CHECKOUTSERVICE_SERVICE_ADDR",
+        "CURRENCYSERVICE_SERVICE_ADDR",
+        "PRODUCTCATALOGSERVICE_SERVICE_ADDR",
+        "RECOMMENDATIONSERVICE_SERVICE_ADDR",
+        "SHIPPINGSERVICE_SERVICE_ADDR"
+      ]
+    },
+    "created_at": "2026-11-15T20:07:08.372420+00:00"
+  },
+  {
+    "doc_id": "arch-frontend-external",
+    "title": "Architecture Specification: frontend-external",
+    "category": "architecture_config",
+    "content": "Repository: local://online-boutique\nService: frontend-external\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService frontend-external with dependencies: standalone",
+    "source_repo": "local://online-boutique",
+    "target_service": "frontend-external",
+    "applicable_services": [
+      "frontend-external"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore frontend-external deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-15T20:07:08.386802+00:00"
+  },
+  {
+    "doc_id": "arch-loadgenerator",
+    "title": "Architecture Specification: loadgenerator",
+    "category": "architecture_config",
+    "content": "Repository: local://online-boutique\nService: loadgenerator\nConfigured Ports: [8080]\nExpected Environment Variables: ['FRONTEND_SERVICE_ADDR']\nDeployment Manifest Overview:\nService loadgenerator with dependencies: frontend",
+    "source_repo": "local://online-boutique",
+    "target_service": "loadgenerator",
+    "applicable_services": [
+      "loadgenerator"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore loadgenerator deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": [
+        "FRONTEND_SERVICE_ADDR"
+      ]
+    },
+    "created_at": "2026-11-15T20:07:08.395911+00:00"
+  },
+  {
+    "doc_id": "arch-paymentservice",
+    "title": "Architecture Specification: paymentservice",
+    "category": "architecture_config",
+    "content": "Repository: local://online-boutique\nService: paymentservice\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService paymentservice with dependencies: standalone",
+    "source_repo": "local://online-boutique",
+    "target_service": "paymentservice",
+    "applicable_services": [
+      "paymentservice"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore paymentservice deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-15T20:07:08.412185+00:00"
+  },
+  {
+    "doc_id": "arch-productcatalogservice",
+    "title": "Architecture Specification: productcatalogservice",
+    "category": "architecture_config",
+    "content": "Repository: local://online-boutique\nService: productcatalogservice\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService productcatalogservice with dependencies: standalone",
+    "source_repo": "local://online-boutique",
+    "target_service": "productcatalogservice",
+    "applicable_services": [
+      "productcatalogservice"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore productcatalogservice deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-15T20:07:08.426792+00:00"
+  },
+  {
+    "doc_id": "arch-recommendationservice",
+    "title": "Architecture Specification: recommendationservice",
+    "category": "architecture_config",
+    "content": "Repository: local://online-boutique\nService: recommendationservice\nConfigured Ports: [8080]\nExpected Environment Variables: ['PRODUCTCATALOGSERVICE_SERVICE_ADDR']\nDeployment Manifest Overview:\nService recommendationservice with dependencies: productcatalogservice",
+    "source_repo": "local://online-boutique",
+    "target_service": "recommendationservice",
+    "applicable_services": [
+      "recommendationservice"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore recommendationservice deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": [
+        "PRODUCTCATALOGSERVICE_SERVICE_ADDR"
+      ]
+    },
+    "created_at": "2026-11-15T20:07:08.443452+00:00"
+  },
+  {
+    "doc_id": "arch-redis-cart",
+    "title": "Architecture Specification: redis-cart",
+    "category": "architecture_config",
+    "content": "Repository: local://online-boutique\nService: redis-cart\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService redis-cart with dependencies: standalone",
+    "source_repo": "local://online-boutique",
+    "target_service": "redis-cart",
+    "applicable_services": [
+      "redis-cart"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore redis-cart deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-15T20:07:08.457089+00:00"
+  },
+  {
+    "doc_id": "arch-shippingservice",
+    "title": "Architecture Specification: shippingservice",
+    "category": "architecture_config",
+    "content": "Repository: local://online-boutique\nService: shippingservice\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService shippingservice with dependencies: standalone",
+    "source_repo": "local://online-boutique",
+    "target_service": "shippingservice",
+    "applicable_services": [
+      "shippingservice"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore shippingservice deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-15T20:07:08.471634+00:00"
+  },
+  {
+    "doc_id": "arch-opentelemetrycollector",
+    "title": "Architecture Specification: opentelemetrycollector",
+    "category": "architecture_config",
+    "content": "Repository: https://github.com/GoogleCloudPlatform/microservices-demo.git\nService: opentelemetrycollector\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService opentelemetrycollector with dependencies: standalone",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo.git",
+    "target_service": "opentelemetrycollector",
+    "applicable_services": [
+      "opentelemetrycollector"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore opentelemetrycollector deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-15T12:27:11.055509+00:00"
+  },
+  {
+    "doc_id": "arch-shoppingassistantservice",
+    "title": "Architecture Specification: shoppingassistantservice",
+    "category": "architecture_config",
+    "content": "Repository: https://github.com/GoogleCloudPlatform/microservices-demo.git\nService: shoppingassistantservice\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService shoppingassistantservice with dependencies: standalone",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo.git",
+    "target_service": "shoppingassistantservice",
+    "applicable_services": [
+      "shoppingassistantservice"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore shoppingassistantservice deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-15T12:27:11.108363+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-c42c3046",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-c42c3046] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=57.766472881184555 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.2996404171981572\nRecovery telemetry: p99=59.22903255120238 ms, error_rate=0.0\nApplied Recovery Action: SIMULATOR: FaultSimulator.remediate(restart_based) returned True\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-sandbox-c1da1031\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-c42c3046",
+      "ttr_seconds": 15,
+      "operator": "test-operator",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-11-15T12:29:15.709904+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-fb8828bc",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-fb8828bc] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=42.33592695835674 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.30656516732774197\nRecovery telemetry: p99=79.52682148883551 ms, error_rate=0.0\nApplied Recovery Action: SIMULATOR: FaultSimulator.remediate(restart_based) returned True\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-sandbox-df2c8b75\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-fb8828bc",
+      "ttr_seconds": 15,
+      "operator": "test-operator",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-11-15T13:31:15.362678+00:00"
+  },
+  {
+    "doc_id": "arch-campus-xperience-api",
+    "title": "Architecture Specification: campus-xperience-api",
+    "category": "architecture_config",
+    "content": "Repository: local://ws_Hitesh-Sunkari_Campus-Xperience_b63899f9\nService: campus-xperience-api\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService campus-xperience-api with dependencies: standalone",
+    "source_repo": "local://ws_Hitesh-Sunkari_Campus-Xperience_b63899f9",
+    "target_service": "campus-xperience-api",
+    "applicable_services": [
+      "campus-xperience-api"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore campus-xperience-api deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-15T19:34:07.200997+00:00"
+  },
+  {
+    "doc_id": "arch-campus-xperience-web",
+    "title": "Architecture Specification: campus-xperience-web",
+    "category": "architecture_config",
+    "content": "Repository: local://ws_Hitesh-Sunkari_Campus-Xperience_b63899f9\nService: campus-xperience-web\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService campus-xperience-web with dependencies: standalone",
+    "source_repo": "local://ws_Hitesh-Sunkari_Campus-Xperience_b63899f9",
+    "target_service": "campus-xperience-web",
+    "applicable_services": [
+      "campus-xperience-web"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore campus-xperience-web deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-15T19:34:07.217301+00:00"
+  },
+  {
+    "doc_id": "arch-mongodb-database",
+    "title": "Architecture Specification: mongodb-database",
+    "category": "architecture_config",
+    "content": "Repository: local://ws_Hitesh-Sunkari_Campus-Xperience_b63899f9\nService: mongodb-database\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService mongodb-database with dependencies: standalone",
+    "source_repo": "local://ws_Hitesh-Sunkari_Campus-Xperience_b63899f9",
+    "target_service": "mongodb-database",
+    "applicable_services": [
+      "mongodb-database"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore mongodb-database deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-15T19:34:07.227415+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-69a77a2c",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-69a77a2c] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=88.77127695161572 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.30232835573184813\nRecovery telemetry: p99=51.571478895313135 ms, error_rate=0.0\nApplied Recovery Action: SIMULATOR: FaultSimulator.remediate(restart_based) returned True\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-sandbox-13db6838\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-69a77a2c",
+      "ttr_seconds": 15,
+      "operator": "test-operator",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-11-15T14:58:44.102311+00:00"
+  },
+  {
+    "doc_id": "arch-inventory-service",
+    "title": "Architecture Specification: inventory-service",
+    "category": "architecture_config",
+    "content": "Repository: local://tmp4qfrvb6y\nService: inventory-service\nConfigured Ports: [8080]\nExpected Environment Variables: ['WAREHOUSE_DB_SERVICE_ADDR']\nDeployment Manifest Overview:\nService inventory-service with dependencies: warehouse-db",
+    "source_repo": "local://tmp4qfrvb6y",
+    "target_service": "inventory-service",
+    "applicable_services": [
+      "inventory-service"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore inventory-service deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": [
+        "WAREHOUSE_DB_SERVICE_ADDR"
+      ]
+    },
+    "created_at": "2026-11-15T20:07:13.178078+00:00"
+  },
+  {
+    "doc_id": "arch-order-processor",
+    "title": "Architecture Specification: order-processor",
+    "category": "architecture_config",
+    "content": "Repository: local://tmp4qfrvb6y\nService: order-processor\nConfigured Ports: [8080]\nExpected Environment Variables: ['INVENTORY_SERVICE_SERVICE_ADDR', 'WAREHOUSE_DB_SERVICE_ADDR']\nDeployment Manifest Overview:\nService order-processor with dependencies: inventory-service, warehouse-db",
+    "source_repo": "local://tmp4qfrvb6y",
+    "target_service": "order-processor",
+    "applicable_services": [
+      "order-processor"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore order-processor deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": [
+        "INVENTORY_SERVICE_SERVICE_ADDR",
+        "WAREHOUSE_DB_SERVICE_ADDR"
+      ]
+    },
+    "created_at": "2026-11-15T20:07:13.197167+00:00"
+  },
+  {
+    "doc_id": "arch-warehouse-db",
+    "title": "Architecture Specification: warehouse-db",
+    "category": "architecture_config",
+    "content": "Repository: local://tmp4qfrvb6y\nService: warehouse-db\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService warehouse-db with dependencies: standalone",
+    "source_repo": "local://tmp4qfrvb6y",
+    "target_service": "warehouse-db",
+    "applicable_services": [
+      "warehouse-db"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore warehouse-db deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-15T20:07:13.213220+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-4f3e48fc",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-4f3e48fc] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=86.28298343620484 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.2994548293962679\nRecovery telemetry: p99=72.57868930321044 ms, error_rate=0.0\nApplied Recovery Action: SIMULATOR: FaultSimulator.remediate(restart_based) returned True\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-4f3e48fc",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-11-15T17:14:32.384992+00:00"
+  },
+  {
+    "doc_id": "git-commit-83d8f34",
+    "title": "Git Commit 83d8f34: Production deployment baseline",
+    "category": "runbook",
+    "content": "Commit SHA 83d8f34 by Repository Contributor (Recently). Commit message: Production deployment baseline. Affects architecture deployment spec.",
+    "source_repo": null,
+    "target_service": "adservice",
+    "applicable_services": [
+      "adservice"
+    ],
+    "fault_category": "config_drift",
+    "applicable_faults": [
+      "config_drift"
+    ],
+    "recommended_remediation": "Inspect commit 83d8f34 if configuration drift or runtime anomaly occurs",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {},
+    "created_at": "2026-11-15T20:07:08.479752+00:00"
+  },
+  {
+    "doc_id": "git-commit-a1b2c3d",
+    "title": "Git Commit a1b2c3d: Add resilience telemetry probes and endpoints",
+    "category": "runbook",
+    "content": "Commit SHA a1b2c3d by SRE Team (3 days ago). Commit message: Add resilience telemetry probes and endpoints. Affects architecture deployment spec.",
+    "source_repo": null,
+    "target_service": "inventory-service",
+    "applicable_services": [
+      "inventory-service"
+    ],
+    "fault_category": "config_drift",
+    "applicable_faults": [
+      "config_drift"
+    ],
+    "recommended_remediation": "Inspect commit a1b2c3d if configuration drift or runtime anomaly occurs",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {},
+    "created_at": "2026-11-15T20:07:13.245749+00:00"
+  },
+  {
+    "doc_id": "git-commit-ec9f00c",
+    "title": "Git Commit ec9f00c: Production deployment baseline",
+    "category": "runbook",
+    "content": "Commit SHA ec9f00c by Repository Contributor (Recently). Commit message: Production deployment baseline. Affects architecture deployment spec.",
+    "source_repo": null,
+    "target_service": "inventory-service",
+    "applicable_services": [
+      "inventory-service"
+    ],
+    "fault_category": "config_drift",
+    "applicable_faults": [
+      "config_drift"
+    ],
+    "recommended_remediation": "Inspect commit ec9f00c if configuration drift or runtime anomaly occurs",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {},
+    "created_at": "2026-11-15T20:07:13.226973+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-1e0a5a23",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-1e0a5a23] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=81.0411938416869 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.3138407359117147\nRecovery telemetry: p99=46.945975423133845 ms, error_rate=0.0\nApplied Recovery Action: SIMULATOR: FaultSimulator.remediate(restart_based) returned True\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-1e0a5a23",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-11-15T18:44:38.714249+00:00"
+  },
+  {
+    "doc_id": "arch-elasticsearch",
+    "title": "Architecture Specification: elasticsearch",
+    "category": "architecture_config",
+    "content": "Repository: https://github.com/Hitesh-Sunkari/Full-stack-Email-Job-Scheduler.git\nService: elasticsearch\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService elasticsearch with dependencies: standalone",
+    "source_repo": "https://github.com/Hitesh-Sunkari/Full-stack-Email-Job-Scheduler.git",
+    "target_service": "elasticsearch",
+    "applicable_services": [
+      "elasticsearch"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore elasticsearch deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-26T05:33:54.350705+00:00"
+  },
+  {
+    "doc_id": "arch-postgres",
+    "title": "Architecture Specification: postgres",
+    "category": "architecture_config",
+    "content": "Repository: https://github.com/Hitesh-Sunkari/Full-stack-Email-Job-Scheduler.git\nService: postgres\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService postgres with dependencies: standalone",
+    "source_repo": "https://github.com/Hitesh-Sunkari/Full-stack-Email-Job-Scheduler.git",
+    "target_service": "postgres",
+    "applicable_services": [
+      "postgres"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore postgres deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-26T05:33:54.377043+00:00"
+  },
+  {
+    "doc_id": "arch-redis",
+    "title": "Architecture Specification: redis",
+    "category": "architecture_config",
+    "content": "Repository: https://github.com/Hitesh-Sunkari/Full-stack-Email-Job-Scheduler.git\nService: redis\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService redis with dependencies: standalone",
+    "source_repo": "https://github.com/Hitesh-Sunkari/Full-stack-Email-Job-Scheduler.git",
+    "target_service": "redis",
+    "applicable_services": [
+      "redis"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore redis deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-26T05:33:54.479255+00:00"
+  },
+  {
+    "doc_id": "git-commit-5b066a0",
+    "title": "Git Commit 5b066a0: fix(slack,profile): support incoming webhook and channel inviting, add referrerPolicy and fallback avatar",
+    "category": "runbook",
+    "content": "Commit SHA 5b066a0 by Hitesh-Sunkari (6 weeks ago). Commit message: fix(slack,profile): support incoming webhook and channel inviting, add referrerPolicy and fallback avatar. Affects architecture deployment spec.",
+    "source_repo": null,
+    "target_service": "elasticsearch",
+    "applicable_services": [
+      "elasticsearch"
+    ],
+    "fault_category": "config_drift",
+    "applicable_faults": [
+      "config_drift"
+    ],
+    "recommended_remediation": "Inspect commit 5b066a0 if configuration drift or runtime anomaly occurs",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {},
+    "created_at": "2026-11-26T05:33:54.510315+00:00"
+  },
+  {
+    "doc_id": "mem-inc-pod_termination-02",
+    "title": "Simulated Incident Recovery Exemplar: checkoutservice (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [pod_termination-02] (SIMULATED):\nTarget Microservice: checkoutservice\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=53.71559933918106 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.30814663157646294\nRecovery telemetry: p99=50.45639043055688 ms, error_rate=0.0\nApplied Recovery Action: SIMULATOR: FaultSimulator.remediate(restart_based) returned True\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "checkoutservice",
+    "applicable_services": [
+      "checkoutservice"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "pod_termination-02",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-11-22T12:59:50.927972+00:00"
+  },
+  {
+    "doc_id": "mem-inc-pod_termination-04",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [pod_termination-04] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=70.94074087821502 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.3154421942272623\nRecovery telemetry: p99=40.242838874629534 ms, error_rate=0.0\nApplied Recovery Action: SIMULATOR: FaultSimulator.remediate(restart_based) returned True\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-demo\nRepository:  (Commit: )",
+    "source_repo": "",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "pod_termination-04",
+      "ttr_seconds": 15,
+      "operator": "harness",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-11-22T12:59:57.924412+00:00"
+  },
+  {
+    "doc_id": "arch-backup",
+    "title": "Architecture Specification: backup",
+    "category": "architecture_config",
+    "content": "Repository: https://github.com/Hitesh-Sunkari/devpulse-nexus.git\nService: backup\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService backup with dependencies: standalone",
+    "source_repo": "https://github.com/Hitesh-Sunkari/devpulse-nexus.git",
+    "target_service": "backup",
+    "applicable_services": [
+      "backup"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore backup deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-22T17:46:59.333657+00:00"
+  },
+  {
+    "doc_id": "arch-devpulse",
+    "title": "Architecture Specification: devpulse",
+    "category": "architecture_config",
+    "content": "Repository: https://github.com/Hitesh-Sunkari/devpulse-nexus.git\nService: devpulse\nConfigured Ports: [8080]\nExpected Environment Variables: ['OLLAMA_SERVICE_ADDR']\nDeployment Manifest Overview:\nService devpulse with dependencies: ollama",
+    "source_repo": "https://github.com/Hitesh-Sunkari/devpulse-nexus.git",
+    "target_service": "devpulse",
+    "applicable_services": [
+      "devpulse"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore devpulse deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": [
+        "OLLAMA_SERVICE_ADDR"
+      ]
+    },
+    "created_at": "2026-11-22T17:46:59.354298+00:00"
+  },
+  {
+    "doc_id": "arch-ollama",
+    "title": "Architecture Specification: ollama",
+    "category": "architecture_config",
+    "content": "Repository: https://github.com/Hitesh-Sunkari/devpulse-nexus.git\nService: ollama\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService ollama with dependencies: standalone",
+    "source_repo": "https://github.com/Hitesh-Sunkari/devpulse-nexus.git",
+    "target_service": "ollama",
+    "applicable_services": [
+      "ollama"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore ollama deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-22T17:46:59.371939+00:00"
+  },
+  {
+    "doc_id": "git-commit-14abaca",
+    "title": "Git Commit 14abaca: Fix live model comparison and Sourcegraph grounding",
+    "category": "runbook",
+    "content": "Commit SHA 14abaca by Hitesh-Sunkari (9 weeks ago). Commit message: Fix live model comparison and Sourcegraph grounding. Affects architecture deployment spec.",
+    "source_repo": null,
+    "target_service": "backup",
+    "applicable_services": [
+      "backup"
+    ],
+    "fault_category": "config_drift",
+    "applicable_faults": [
+      "config_drift"
+    ],
+    "recommended_remediation": "Inspect commit 14abaca if configuration drift or runtime anomaly occurs",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {},
+    "created_at": "2026-11-22T17:46:59.385028+00:00"
+  },
+  {
+    "doc_id": "arch-arthaai",
+    "title": "Architecture Specification: arthaai",
+    "category": "architecture_config",
+    "content": "Repository: https://github.com/Hitesh-Sunkari/artha-Ai.git\nService: arthaai\nConfigured Ports: [8080]\nExpected Environment Variables: []\nDeployment Manifest Overview:\nService arthaai with dependencies: standalone",
+    "source_repo": "https://github.com/Hitesh-Sunkari/artha-Ai.git",
+    "target_service": "arthaai",
+    "applicable_services": [
+      "arthaai"
+    ],
+    "fault_category": null,
+    "applicable_faults": [],
+    "recommended_remediation": "Restore arthaai deployment to baseline configuration",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {
+      "ports": [
+        8080
+      ],
+      "env_vars": []
+    },
+    "created_at": "2026-11-25T16:42:14.924039+00:00"
+  },
+  {
+    "doc_id": "git-commit-f12d284",
+    "title": "Git Commit f12d284: feat(core): integrate LLM adapter, grounded RAG, FastMCP tools, financial charting, and durable persistence",
+    "category": "runbook",
+    "content": "Commit SHA f12d284 by ArthaAI Architect (4 weeks ago). Commit message: feat(core): integrate LLM adapter, grounded RAG, FastMCP tools, financial charting, and durable persistence. Affects architecture deployment spec.",
+    "source_repo": null,
+    "target_service": "arthaai",
+    "applicable_services": [
+      "arthaai"
+    ],
+    "fault_category": "config_drift",
+    "applicable_faults": [
+      "config_drift"
+    ],
+    "recommended_remediation": "Inspect commit f12d284 if configuration drift or runtime anomaly occurs",
+    "verified": true,
+    "empirical_ttr_seconds": null,
+    "tags": [],
+    "metadata": {},
+    "created_at": "2026-11-25T16:42:15.041206+00:00"
+  },
+  {
+    "doc_id": "mem-inc-exp-b341859d",
+    "title": "Simulated Incident Recovery Exemplar: frontend (pod_termination)",
+    "category": "incident_history",
+    "content": "Past Incident [exp-b341859d] (SIMULATED):\nTarget Microservice: frontend\nFault Injected: pod_termination\nExecution Mode: Simulated\nPre-fault telemetry: p99=50.3061819195241 ms, error_rate=0.0\nFault-period telemetry: p99=746.25 ms, error_rate=0.30831603548767533\nRecovery telemetry: p99=56.960318419922054 ms, error_rate=0.0\nApplied Recovery Action: SIMULATOR: FaultSimulator.remediate(restart_based) returned True\nTime to Recovery: 15 seconds\nValidation Status: Passed\nNamespace: chaos-sandbox-871c52b8\nRepository: https://github.com/GoogleCloudPlatform/microservices-demo (Commit: phase34-sandbox)",
+    "source_repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+    "target_service": "frontend",
+    "applicable_services": [
+      "frontend"
+    ],
+    "fault_category": "pod_termination",
+    "applicable_faults": [
+      "pod_termination"
+    ],
+    "recommended_remediation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+    "verified": false,
+    "empirical_ttr_seconds": 15,
+    "tags": [],
+    "metadata": {
+      "experiment_id": "exp-b341859d",
+      "ttr_seconds": 15,
+      "operator": "test-operator",
+      "is_simulated": true,
+      "execution_mode": "simulated"
+    },
+    "created_at": "2026-12-03T04:58:45.593975+00:00"
+  }
+]

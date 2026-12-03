@@ -1,0 +1,32 @@
+[
+  {
+    "incident_id": "INC-20261115-200337-3F37",
+    "timestamp": "2026-11-15T20:03:37.734072+00:00",
+    "target_service": "frontend",
+    "target_repository": "Google Online Boutique",
+    "fault_category": "network_delay",
+    "execution_mode": "live",
+    "ttr_seconds": 14.5,
+    "status": "RECOVERED",
+    "overall_score": 98,
+    "grade": "A+",
+    "verdict": "EXEMPLARY RESILIENCE",
+    "json_file": "INC-20261115-200337-3F37.json",
+    "md_file": "INC-20261115-200337-3F37.md"
+  },
+  {
+    "incident_id": "INC-20261115-195312-EF7D",
+    "timestamp": "2026-11-15T19:53:12.765520+00:00",
+    "target_service": "cartservice",
+    "target_repository": "Online Boutique",
+    "fault_category": "pod_termination",
+    "execution_mode": "live",
+    "ttr_seconds": "12.4",
+    "status": "RECOVERED",
+    "overall_score": 97,
+    "grade": "A+",
+    "verdict": "EXEMPLARY RESILIENCE",
+    "json_file": "INC-20261115-195312-EF7D.json",
+    "md_file": "INC-20261115-195312-EF7D.md"
+  }
+]

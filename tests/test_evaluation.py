@@ -6,7 +6,7 @@ import pytest
 
 from evaluation.harness import EvaluationHarness, FaultSimulator, RunResult
 from evaluation.scenarios import generate_scenarios, ScenarioDefinition
-from src.state.schemas import FaultCategory
+from src.state.schemas import FaultCategory, MetricsSnapshot
 
 
 def test_generate_scenarios_returns_20():
@@ -189,3 +189,27 @@ def test_analyze_results_table_iv():
     table = generate_table_iv(rows)
     assert "TABLE IV" in table
     assert "Pod Termination" in table
+
+
+def test_unobserved_failure_is_inconclusive_not_recovered():
+    """If fault is injected but telemetry never observes an anomaly, the run
+    must be marked inconclusive with recovered=False, preventing false recoveries."""
+    harness = EvaluationHarness(mode="simulated", results_dir=tempfile.mkdtemp())
+    scenario = generate_scenarios()[0]
+
+    # Force simulated metrics to remain perfectly steady during injection
+    orig_sim = FaultSimulator
+    class MockSteadySimulator(FaultSimulator):
+        def tick_metrics(self):
+            return MetricsSnapshot(error_rate=0.0, p99_latency_ms=50.0)
+
+    import evaluation.harness
+    evaluation.harness.FaultSimulator = MockSteadySimulator
+    try:
+        result = harness.run_proposed_framework(scenario)
+        assert result.vulnerability_detected is False
+        assert result.recovered is False
+        assert result.ttr_seconds is None
+        assert "Inconclusive" in result.notes
+    finally:
+        evaluation.harness.FaultSimulator = orig_sim

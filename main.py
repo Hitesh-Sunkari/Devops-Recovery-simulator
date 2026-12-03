@@ -179,7 +179,7 @@ def cmd_load_manual(args):
 
 def cmd_verify(args):
     from scripts.verify_infra import run_all_checks
-    success = run_all_checks()
+    success = run_all_checks(live_llm=getattr(args, "live_llm", False))
     sys.exit(0 if success else 1)
 
 
@@ -207,7 +207,7 @@ def cmd_dashboard(args):
     import webbrowser
     from src.dashboard.server import run_dashboard_server
     url = f"http://localhost:{args.port}"
-    print(f"\nLaunching Chaos Engineering Web Dashboard at {url}...")
+    print(f"\nLaunching DevOps Recovery Simulator dashboard at {url}...")
     if not getattr(args, "no_browser", False):
         try:
             webbrowser.open(url)
@@ -218,7 +218,7 @@ def cmd_dashboard(args):
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Multi-Agent Autonomous Chaos Engineering & Self-Healing Framework",
+        description="DevOps Recovery Simulator",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__,
     )
@@ -256,6 +256,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # verify
     p_verify = sub.add_parser("verify", help="Pre-flight infrastructure check")
+    p_verify.add_argument("--live-llm", action="store_true", help="Perform a bounded live API connectivity request to the configured LLM provider")
     p_verify.set_defaults(func=cmd_verify)
 
     # soak-test
@@ -275,7 +276,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # dashboard
     p_dash = sub.add_parser("dashboard", help="Launch interactive web dashboard")
-    p_dash.add_argument("--host", default="0.0.0.0", help="Host to bind (default: 0.0.0.0)")
+    p_dash.add_argument("--host", default="127.0.0.1", help="Host to bind (default: 127.0.0.1)")
     p_dash.add_argument("--port", type=int, default=8000, help="Port to bind (default: 8000)")
     p_dash.add_argument("--no-browser", action="store_true", help="Do not open browser automatically")
     p_dash.set_defaults(func=cmd_dashboard)

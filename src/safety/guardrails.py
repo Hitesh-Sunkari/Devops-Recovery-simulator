@@ -148,6 +148,8 @@ class RollbackController:
     """Watches health scores and decides FSM transitions / rollback triggers."""
 
     def evaluate(self, metrics: MetricsSnapshot) -> HealthStatus:
+        if not metrics.metrics_available:
+            return HealthStatus.RECOVERING
         score = metrics.health_score()
         if score < SAFETY.critical_health_threshold:
             return HealthStatus.CRITICAL
@@ -173,11 +175,9 @@ _DANGEROUS_PATTERNS = [
 
 class ManifestValidator:
     """
-    Validates an LLM-proposed remediation action before it is ever executed.
-    This is deliberately conservative: syntax/shape checks + a denylist of
-    catastrophic patterns + a required dry-run flag. It does NOT guarantee
-    correctness of the remedy, only that it cannot trigger the most severe
-    classes of accidental damage.
+    Applies local pre-execution checks to a proposed remediation command or
+    manifest shape. Command checks reject empty strings and denylisted patterns;
+    they do not contact the Kubernetes API or perform a server-side dry-run.
     """
 
     def validate_command(self, command: str) -> tuple[bool, str]:
@@ -233,6 +233,9 @@ class DynamicCommandValidator:
         command = command.strip()
         if not command:
             return False, "Empty command."
+
+        if re.search(r"[;&|`$<>\n\r]", command):
+            return False, "Shell operators and control characters are not allowed."
 
         if len(command) > self.MAX_COMMAND_LENGTH:
             return False, f"Command exceeds maximum length ({self.MAX_COMMAND_LENGTH} chars)."

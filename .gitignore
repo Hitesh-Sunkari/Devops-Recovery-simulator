@@ -53,3 +53,19 @@ docs/_build/
 # Large data / model files (not source)
 *.csv.bak
 *.json.bak
+
+# Ephemeral workspaces, logs, and temp files
+results/workspaces/
+logs/
+output/
+output.txt
+temp_*.yaml
+
+# Large binary tools
+tools/
+
+# Android Gradle build artifacts
+mobile-app/.gradle/
+mobile-app/build/
+mobile-app/app/build/
+mobile-app/local.properties

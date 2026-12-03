@@ -1,0 +1,81 @@
+﻿# Save the output of this file and use kubectl create -f to import
+# it into Kubernetes.
+#
+# Created with podman-6.1.4
+apiVersion: v1
+kind: Pod
+metadata:
+  annotations:
+    io.kubernetes.cri-o.SandboxID/adservice: 695ecb61c4fff763075c7d5336234d9cadb64e03d715f64282100be2011c5662
+    io.kubernetes.cri-o.SandboxID/cartservice: 695ecb61c4fff763075c7d5336234d9cadb64e03d715f64282100be2011c5662
+    io.kubernetes.cri-o.SandboxID/checkoutservice: 695ecb61c4fff763075c7d5336234d9cadb64e03d715f64282100be2011c5662
+    io.kubernetes.cri-o.SandboxID/currencyservice: 695ecb61c4fff763075c7d5336234d9cadb64e03d715f64282100be2011c5662
+    io.kubernetes.cri-o.SandboxID/emailservice: 695ecb61c4fff763075c7d5336234d9cadb64e03d715f64282100be2011c5662
+    io.kubernetes.cri-o.SandboxID/frontend: 695ecb61c4fff763075c7d5336234d9cadb64e03d715f64282100be2011c5662
+    io.kubernetes.cri-o.SandboxID/paymentservice: 695ecb61c4fff763075c7d5336234d9cadb64e03d715f64282100be2011c5662
+    io.kubernetes.cri-o.SandboxID/productcatalogservice: 695ecb61c4fff763075c7d5336234d9cadb64e03d715f64282100be2011c5662
+    io.kubernetes.cri-o.SandboxID/recommendationservice: 695ecb61c4fff763075c7d5336234d9cadb64e03d715f64282100be2011c5662
+    io.kubernetes.cri-o.SandboxID/redis-cart: 695ecb61c4fff763075c7d5336234d9cadb64e03d715f64282100be2011c5662
+    io.kubernetes.cri-o.SandboxID/shippingservice: 695ecb61c4fff763075c7d5336234d9cadb64e03d715f64282100be2011c5662
+  creationTimestamp: "2026-11-22T11:28:56Z"
+  labels:
+    app: online-boutique
+  name: online-boutique
+spec:
+  containers:
+  - command:
+    - sleep
+    - "3600"
+    image: docker.io/library/alpine:latest
+    name: redis-cart
+  - command:
+    - sleep
+    - infinity
+    image: docker.io/library/alpine:latest
+    name: frontend
+  - command:
+    - sleep
+    - infinity
+    image: docker.io/library/alpine:latest
+    name: cartservice
+  - command:
+    - sleep
+    - infinity
+    image: docker.io/library/alpine:latest
+    name: productcatalogservice
+  - command:
+    - sleep
+    - infinity
+    image: docker.io/library/alpine:latest
+    name: currencyservice
+  - command:
+    - sleep
+    - infinity
+    image: docker.io/library/alpine:latest
+    name: paymentservice
+  - command:
+    - sleep
+    - infinity
+    image: docker.io/library/alpine:latest
+    name: shippingservice
+  - command:
+    - sleep
+    - infinity
+    image: docker.io/library/alpine:latest
+    name: emailservice
+  - command:
+    - sleep
+    - infinity
+    image: docker.io/library/alpine:latest
+    name: checkoutservice
+  - command:
+    - sleep
+    - infinity
+    image: docker.io/library/alpine:latest
+    name: recommendationservice
+  - command:
+    - sleep
+    - infinity
+    image: docker.io/library/alpine:latest
+    name: adservice
+

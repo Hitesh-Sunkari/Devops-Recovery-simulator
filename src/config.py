@@ -19,6 +19,7 @@ class MetricScheme(str, Enum):
     AUTO probes Prometheus at startup and picks the right one."""
     ISTIO = "istio"          # istio_requests_total, istio_request_duration_milliseconds_bucket
     APP_NATIVE = "app_native"  # http_requests_total, http_request_duration_seconds_bucket
+    CADVISOR = "cadvisor"    # container_cpu_usage_seconds_total, container_memory_working_set_bytes, plus live probe
     AUTO = "auto"
 
 
@@ -105,9 +106,16 @@ class EvaluationConfig:
     results_dir: str = os.getenv("CHAOS_RESULTS_DIR", "./results")
 
 
+@dataclass(frozen=True)
+class GrafanaConfig:
+    url: str = os.getenv("GRAFANA_URL", "http://localhost:3370")
+    dashboard_path: str = os.getenv("GRAFANA_DASHBOARD_PATH", "/d/microservices-demo")
+
+
 MODEL = ModelConfig()
 K8S = KubernetesConfig()
 PROMETHEUS = PrometheusConfig()
+GRAFANA = GrafanaConfig()
 CHAOS_MESH = ChaosMeshConfig()
 SAFETY = SafetyConfig()
 ANOMALY_DISCOVERY = AnomalyDiscoveryConfig()

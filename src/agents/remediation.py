@@ -1,14 +1,17 @@
 """
 Remediation Agent (paper Section IV.B / V.C).
 
-Three-stage pipeline:
-  1. Collect symptoms  -- metric anomalies + log entries within a lookback window.
-  2. Hypothesize root cause -- Chain-of-Thought reasoning over the symptoms.
-  3. Propose + rank remedies -- pick the top-ranked action, validate it
-     (dry-run + pattern check), then execute.
+Current recovery path:
+  1. Build a diagnostic request from observed metrics, affected services, and fault context.
+  2. Ask the configured model for a structured remedy; use a deterministic fallback on failure.
+  3. Check the category and proposed command against local rules, then call a typed Kubernetes
+     helper or the constrained dynamic-command path. The standard path does not issue a server-side
+     manifest dry-run; `kubernetes_tools.dry_run_apply` is a separate helper.
 """
 from __future__ import annotations
+import logging
 import uuid
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from src.agents.llm_client import ChatModelLike, invoke_structured, LLMParseError
@@ -19,6 +22,8 @@ from src.state.schemas import (
     DiagnosticRequest, HealingConfirmation, RemediationCategory, MetricsSnapshot,
 )
 from src.tools import kubernetes_tools
+
+logger = logging.getLogger(__name__)
 
 SYSTEM_PROMPT = """You are the Remediation Agent in an autonomous chaos-engineering system.
 Given symptoms (anomalous metrics + affected services), diagnose the most likely root
@@ -45,21 +50,26 @@ Respond as JSON with exactly these keys:
 
 
 class RemediationAgent:
-    def __init__(self, client: ChatModelLike):
+    def __init__(self, client: Optional[ChatModelLike] = None):
         self.client = client
         self._validator = ManifestValidator()
 
+
     def diagnose_and_propose(self, diagnostic_request: DiagnosticRequest) -> Dict[str, Any]:
+        context = diagnostic_request.investigation_context or {}
         user_prompt = (
             f"Anomalous metrics: {diagnostic_request.anomalous_metrics}\n"
             f"Affected services: {diagnostic_request.affected_services}\n"
+            f"Fault category: {context.get('fault_category', 'unknown')}\n"
+            f"Target namespace: {context.get('namespace', 'chaos-demo')}\n"
+            f"Incident context: {context}\n"
             f"Severity: {diagnostic_request.severity.value}\n"
             f"Lookback window: {diagnostic_request.lookback_window_minutes} minutes\n"
             "Diagnose the root cause and propose a remedy."
         )
         system_prompt = SYSTEM_PROMPT.format(allowed_categories=sorted(WHITELISTED_REMEDIATIONS))
         try:
-            result = invoke_structured(self.client, system_prompt, user_prompt)
+            result = invoke_structured(self.client, system_prompt, user_prompt, include_metadata=True)
             remediation_category = RemediationCategory(result["remediation_category"])
             enforce_remediation_whitelist(remediation_category.value)
             result["remediation_category"] = remediation_category
@@ -68,16 +78,45 @@ class RemediationAgent:
             return self._fallback_remedy(diagnostic_request, reason=str(e))
 
     def _fallback_remedy(self, diagnostic_request: DiagnosticRequest, reason: str) -> Dict[str, Any]:
-        """Safe default: restart-based recovery is the least destructive and
-        matches Kubernetes' own built-in liveness-probe recovery semantics."""
+        """Safe default: policy-grounded fallback recovery with attempt-aware diversification."""
         target = diagnostic_request.affected_services[0] if diagnostic_request.affected_services else "unknown"
+        context = diagnostic_request.investigation_context or {}
+        namespace = str(context.get("namespace", "chaos-demo"))
+        fault_category = str(context.get("fault_category", ""))
+        attempt = context.get("recovery_attempt", 1)
+        prev_action = str(context.get("previous_action", ""))
+
+        category = (
+            RemediationCategory.CONFIGURATION_BASED
+            if fault_category == "configuration_drift"
+            else RemediationCategory.HORIZONTAL_SCALING
+            if fault_category == "resource_exhaustion"
+            else RemediationCategory.RESTART_BASED
+        )
+
+        # Network/packet-loss faults are caused by Chaos Mesh CRDs — removing the CRD
+        # is always the correct fix (restarting pods does not remove the CRD).
+        # Audit Fix 5: unconditionally select CRD cleanup for network_latency and packet_loss,
+        # regardless of attempt count or prior action.
+        if fault_category in ("network_latency", "packet_loss"):
+            command = f"delete chaos_mesh_crds for {target}"
+        elif category == RemediationCategory.CONFIGURATION_BASED:
+            command = f"helm rollback {target} -n {namespace}"
+        elif category == RemediationCategory.HORIZONTAL_SCALING:
+            replicas = 3 if attempt > 1 else 2
+            command = f"kubectl scale deployment/{target} --replicas={replicas} -n {namespace}"
+        else:
+            command = f"kubectl rollout restart deployment/{target} -n {namespace}"
+
         return {
-            "remediation_category": RemediationCategory.RESTART_BASED,
+            "remediation_category": category,
             "target_service": target,
-            "action_command": f"kubectl delete pod -l app={target}",
-            "root_cause_summary": "unknown (fallback path -- LLM output rejected)",
+            "action_command": command,
+            "root_cause_summary": f"Recovering {target} under {fault_category or 'unspecified fault'} (attempt {attempt})",
             "reasoning_trace": f"Fallback triggered: {reason}",
-            "confidence": 0.3,
+            "_decision_source": "deterministic_fallback",
+            "_fallback_reason": reason[:500],
+            "confidence": 0.4 if attempt > 1 else 0.5,
         }
 
     def execute(
@@ -91,6 +130,27 @@ class RemediationAgent:
         category: RemediationCategory = proposal["remediation_category"]
         target_service = proposal["target_service"]
         command = proposal.get("action_command", "")
+
+        # Centralized target identity verification before mutation
+        allowed_targets = set(diagnostic_request.affected_services)
+        if diagnostic_request.investigation_context and diagnostic_request.investigation_context.get("target_service"):
+            allowed_targets.add(diagnostic_request.investigation_context["target_service"])
+        if target_service not in allowed_targets and allowed_targets and "unknown" not in allowed_targets:
+            logger.warning(
+                "Remediation target '%s' rejected: does not match authorized target set %s",
+                target_service, allowed_targets
+            )
+            return HealingConfirmation(
+                message_id=f"heal-blocked-{uuid.uuid4().hex[:8]}",
+                related_diagnostic_request_id=diagnostic_request.message_id,
+                remediation_category=category,
+                action_taken="BLOCKED: target identity mismatch",
+                dry_run_validated=False,
+                success=False,
+                root_cause_summary=proposal.get("root_cause_summary", ""),
+                reasoning_trace=f"Target service '{target_service}' is not in authorized target set: {allowed_targets}",
+                secondary_effects_observed=["centralized_target_verification_failed"],
+            )
 
         cmd_ok, cmd_reason = self._validator.validate_command(command)
         if not cmd_ok:
@@ -107,31 +167,67 @@ class RemediationAgent:
             )
 
         success = False
-        secondary_effects: List[str] = []
+        secondary_effects: List[str] = [f"action_initiated: {category.value} for {target_service}"]
+        action_taken = command
 
         if category == RemediationCategory.RESTART_BASED:
-            pods = kubernetes_tools.list_pods(core_v1, namespace=namespace, label_selector=f"app={target_service}")
-            for pod in pods:
-                kubernetes_tools.delete_pod(core_v1, pod["name"], namespace=namespace)
-            success = True
+            if apps_v1 is not None:
+                try:
+                    patch_body = {
+                        "spec": {
+                            "template": {
+                                "metadata": {
+                                    "annotations": {
+                                        "kubectl.kubernetes.io/restartedAt": datetime.now(timezone.utc).isoformat()
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    apps_v1.patch_namespaced_deployment(name=target_service, namespace=namespace, body=patch_body)
+                    secondary_effects.append(f"Patched deployment {target_service} with rolling restart annotation.")
+                except Exception as exc:
+                    logger.debug("Deployment restart annotation patch: %s", exc)
+            success, readiness_result = kubernetes_tools.recover_deployment_readiness(
+                core_v1, apps_v1, target_service, namespace=namespace
+            )
+            secondary_effects.append(readiness_result)
+            action_taken = f"kubectl rollout restart deployment/{target_service} -n {namespace}: {readiness_result}"
         elif category == RemediationCategory.HORIZONTAL_SCALING:
             current = kubernetes_tools.get_deployment_replicas(apps_v1, target_service, namespace=namespace) or 1
             success = kubernetes_tools.scale_deployment(apps_v1, target_service, current + 1, namespace=namespace)
+            if success:
+                secondary_effects.append(f"Scaled deployment {target_service} from {current} to {current + 1} replicas.")
+                action_taken = f"kubectl scale deployment/{target_service} --replicas={current + 1} -n {namespace}"
+            else:
+                secondary_effects.append(f"Failed to scale deployment {target_service}.")
         elif category == RemediationCategory.CONFIGURATION_BASED:
-            ok, _ = kubernetes_tools.rollback_helm_release(target_service, namespace=namespace)
-            success = ok
+            if apps_v1 is not None:
+                ok, msg = kubernetes_tools.revert_configuration_drift(apps_v1, target_service, namespace=namespace)
+                success = ok
+                secondary_effects.append(msg)
+                action_taken = msg
+            else:
+                ok, msg = kubernetes_tools.rollback_helm_release(target_service, namespace=namespace)
+                success = ok
+                secondary_effects.append(msg)
+                action_taken = msg
         elif category == RemediationCategory.DYNAMIC:
             # LLM-generated open-ended remediation for novel/unpredictable failures
-            success, secondary_effects = self._execute_dynamic_commands(
+            success, dyn_effects = self._execute_dynamic_commands(
                 proposal, namespace
             )
+            secondary_effects.extend(dyn_effects)
+
+        status_tag = "action_completed" if success else "action_failed"
+        secondary_effects.append(f"{status_tag}: outcome verification deferred to Validation Agent")
 
         return HealingConfirmation(
             message_id=f"heal-{uuid.uuid4().hex[:8]}",
             related_diagnostic_request_id=diagnostic_request.message_id,
             remediation_category=category,
-            action_taken=command,
-            dry_run_validated=True,
+            action_taken=action_taken,
+            dry_run_validated=False,
             success=success,
             root_cause_summary=proposal.get("root_cause_summary", ""),
             reasoning_trace=proposal.get("reasoning_trace", ""),
@@ -195,7 +291,7 @@ class RemediationAgent:
         user_prompt += "Diagnose the root cause and propose a dynamic remedy."
 
         try:
-            result = invoke_structured(self.client, dynamic_prompt, user_prompt)
+            result = invoke_structured(self.client, dynamic_prompt, user_prompt, include_metadata=True)
             result["remediation_category"] = RemediationCategory.DYNAMIC
             return result
         except (LLMParseError, KeyError, ValueError) as e:
@@ -210,13 +306,16 @@ class RemediationAgent:
             if diagnostic_request.affected_services
             else "unknown"
         )
+        namespace = str((diagnostic_request.investigation_context or {}).get("namespace", "chaos-demo"))
         return {
             "remediation_category": RemediationCategory.DYNAMIC,
             "target_service": target,
-            "action_command": f"kubectl rollout restart deployment/{target} -n chaos-demo",
-            "action_commands": [f"kubectl rollout restart deployment/{target} -n chaos-demo"],
+            "action_command": f"kubectl rollout restart deployment/{target} -n {namespace}",
+            "action_commands": [f"kubectl rollout restart deployment/{target} -n {namespace}"],
             "root_cause_summary": "unknown (dynamic fallback -- LLM output rejected)",
             "reasoning_trace": f"Dynamic fallback triggered: {reason}",
+            "_decision_source": "deterministic_fallback",
+            "_fallback_reason": reason[:500],
             "confidence": 0.3,
         }
 
@@ -230,6 +329,7 @@ class RemediationAgent:
         Each command is validated through DynamicCommandValidator before
         subprocess execution. Returns (overall_success, secondary_effects).
         """
+        import shlex
         import subprocess
         import logging
         from src.safety.guardrails import DynamicCommandValidator
@@ -261,7 +361,7 @@ class RemediationAgent:
             # Execute the validated command
             try:
                 result = subprocess.run(
-                    cmd, shell=True, capture_output=True, text=True,
+                    shlex.split(cmd), shell=False, capture_output=True, text=True,
                     timeout=60,
                 )
                 if result.returncode == 0:

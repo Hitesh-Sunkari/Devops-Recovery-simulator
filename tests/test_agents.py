@@ -1,4 +1,5 @@
 import json
+import os
 from unittest.mock import MagicMock
 
 import pytest
@@ -6,7 +7,7 @@ import pytest
 from src.agents.adversary import AdversaryAgent
 from src.agents.remediation import RemediationAgent
 from src.agents.sentinel import SentinelAgent
-from src.agents.llm_client import invoke_structured, LLMParseError
+from src.agents.llm_client import invoke_structured, LLMParseError, _get_active_api_key_for_provider
 from src.state.schemas import (
     FaultCategory, RemediationCategory, DiagnosticRequest, MetricsSnapshot,
     HealthStatus, AuthorizationDecision, FaultReport,
@@ -29,19 +30,47 @@ DEP_GRAPH = {"cartservice": [], "frontend": ["cartservice"], "checkoutservice": 
 def test_invoke_structured_parses_clean_json():
     client = _fake_client('{"a": 1, "b": "x"}')
     result = invoke_structured(client, "system", "user")
-    assert result == {"a": 1, "b": "x"}
+    assert result == {"a": 1, "b": "x", "_decision_source": "llm"}
 
 
 def test_invoke_structured_strips_markdown_fences():
     client = _fake_client('```json\n{"a": 1}\n```')
     result = invoke_structured(client, "system", "user")
-    assert result == {"a": 1}
+    assert result == {"a": 1, "_decision_source": "llm"}
+
+
+def test_invoke_structured_metadata_distinguishes_real_calls_from_fallback():
+    client = _fake_client('{"ok": true}')
+    called = invoke_structured(client, "system", "user", include_metadata=True)
+    assert called["_attempted"] is True
+    assert called["_attempt_count"] == 1
+    assert called["_retry_count"] == 0
+    assert called["_structured_output_valid"] is True
+
+    fallback = invoke_structured(None, "system", "user", include_metadata=True)
+    assert fallback["_decision_source"] == "deterministic_fallback"
+    assert fallback["_attempted"] is False
+    assert fallback["_attempt_count"] == 0
 
 
 def test_invoke_structured_raises_on_garbage():
     client = _fake_client("I cannot help with that.")
     with pytest.raises(LLMParseError):
         invoke_structured(client, "system", "user")
+
+
+def test_multi_key_rotation_uses_each_key_in_turn(monkeypatch):
+    monkeypatch.setenv("CHAOS_LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEYS", "key-1, key-2, key-3")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+
+    assert _get_active_api_key_for_provider("gemini") == "key-1"
+    assert os.getenv("GEMINI_API_KEY") == "key-1"
+    assert _get_active_api_key_for_provider("gemini") == "key-2"
+    assert os.getenv("GEMINI_API_KEY") == "key-2"
+    assert _get_active_api_key_for_provider("gemini") == "key-3"
+    assert os.getenv("GEMINI_API_KEY") == "key-3"
 
 
 # -- AdversaryAgent -------------------------------------------------------------#
@@ -164,3 +193,102 @@ def test_sentinel_builds_diagnostic_request_from_anomalous_metrics():
     assert "error_rate" in diag.anomalous_metrics
     assert "pod_restarts" in diag.anomalous_metrics
     assert diag.affected_services == ["cartservice"]
+
+
+# -- Methodology 5-Agent Model Integration Tests -----------------------------#
+
+def test_system_intelligence_agent_is_deterministic_even_when_a_client_is_passed():
+    from src.agents.system_intelligence import SystemIntelligenceAgent
+    client = _fake_client(json.dumps({
+        "overall_status": "degraded",
+        "anomaly_detected": True,
+        "confidence": 0.92,
+        "supporting_evidence": ["cartservice p99 latency exceeded 500ms"],
+        "reasoning_summary": "Detected degradation on cartservice",
+    }))
+    agent = SystemIntelligenceAgent(client=client)
+    metrics = {
+        "cartservice": MetricsSnapshot(error_rate=0.08, p99_latency_ms=600.0, metrics_available=True)
+    }
+    result = agent.analyze_system_state(metrics)
+    assert result["anomaly_detected"] is True
+    assert result["confidence"] == 0.95
+    assert result["decision_source"] == "deterministic"
+    client.invoke.assert_not_called()
+
+
+def test_incident_investigator_agent_model_reasoning():
+    from src.agents.incident_investigator import IncidentInvestigatorAgent
+    client = _fake_client(json.dumps({
+        "root_cause_service": "cartservice",
+        "confidence_score": 0.95,
+        "hypotheses": [
+            {
+                "candidate_service": "cartservice",
+                "likelihood": "HIGH",
+                "confidence_score": 0.95,
+                "supporting_evidence": "Metric breaches",
+                "contradicting_evidence": "None",
+                "causal_mechanism": "Process crash",
+            }
+        ],
+        "likely_causal_path": ["cartservice", "frontend"],
+        "evidence": "Observed anomaly on cartservice",
+    }))
+    dep_graph = {"frontend": ["cartservice"], "cartservice": []}
+    agent = IncidentInvestigatorAgent(dependency_graph=dep_graph, llm_client=client, blast_radius_budget=0.60)
+    metrics = {
+        "cartservice": MetricsSnapshot(error_rate=0.10, p99_latency_ms=650.0, metrics_available=True),
+        "frontend": MetricsSnapshot(error_rate=0.00, p99_latency_ms=45.0, metrics_available=True),
+    }
+    result = agent.correlate_telemetry(metrics)
+    assert result["root_cause_service"] == "cartservice"
+    assert result["confidence_score"] == 0.95
+    assert result["decision_source"] == "llm"
+    assert result["within_safety_budget"] is True
+    assert result["likely_causal_path"] == ["cartservice", "frontend"]
+
+
+def test_validation_agent_model_reasoning_preserves_deterministic_slo():
+    from src.agents.validation import ValidationAgent
+    # Model claims recovery is complete, but measured telemetry has high error rate
+    client = _fake_client(json.dumps({
+        "interpretation": "Telemetry appears recovering",
+        "recovery_quality": "COMPLETE",
+        "regression_risk": "LOW",
+        "operational_notes": ["Model thinks it looks fine"],
+    }))
+    agent = ValidationAgent(error_rate_threshold=0.01, latency_p99_threshold_ms=200.0, client=client)
+    unhealthy_metrics = MetricsSnapshot(error_rate=0.15, p99_latency_ms=350.0, pod_restarts=2)
+    result = agent.evaluate_impact(unhealthy_metrics)
+    # Critical invariant: Deterministic validation logic must NOT be overridden by the model!
+    assert result["verification_passed"] is False
+    assert result["is_steady"] is False
+    assert result["decision_source"] == "llm"
+    assert result["recovery_quality"] == "COMPLETE"
+    assert result["attempted"] is True
+    assert result["attempt_count"] == 1
+    assert result["retry_count"] == 0
+    assert result["structured_output_valid"] is True
+    assert len(result["failed_criteria"]) > 0
+
+
+def test_validation_agent_reports_invalid_model_output_as_fallback():
+    from src.agents.validation import ValidationAgent
+    agent = ValidationAgent(client=_fake_client("not-json"))
+    result = agent.evaluate_impact(MetricsSnapshot(metrics_available=False))
+
+    assert result["verification_passed"] is False
+    assert result["decision_source"] == "deterministic_fallback"
+    assert result["attempted"] is True
+    assert result["attempt_count"] == 1
+    assert result["structured_output_valid"] is False
+
+
+def test_check_llm_connectivity_non_live():
+    from src.agents.llm_client import check_llm_connectivity
+    res = check_llm_connectivity(live=False)
+    assert "provider" in res
+    assert "model" in res
+    assert res["live_tested"] is False
+    assert res["live_success"] is None

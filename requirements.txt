@@ -2,6 +2,7 @@
 langgraph>=1.2.10
 langchain-core>=1.5.3
 langchain-anthropic>=1.5.3
+langchain-google-genai>=4.0.0
 anthropic>=0.120.2
 
 # State schemas

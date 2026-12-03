@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">DevOps Recovery Simulator</string>
+    <string name="default_server_url">http://10.7.5.46:8000</string>
+    <string name="server_settings_title">Connect to DevPulse Server</string>
+    <string name="server_url_hint">http://192.168.1.x:8000</string>
+    <string name="btn_connect">Connect</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_retry">Retry Connection</string>
+    <string name="btn_change_server">Configure Server</string>
+    <string name="disconnected_title">Connection Lost</string>
+    <string name="disconnected_desc">Cannot connect to the DevOps Recovery Simulator server. Ensure your phone is connected to the same Wi-Fi network.</string>
+</resources>

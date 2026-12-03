@@ -1,0 +1,13 @@
+[Unit]
+Description=Ensure nftables NAT masquerade for podman bridge
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStartPre=-/usr/sbin/nft add table ip nat
+ExecStartPre=-/usr/sbin/nft "add chain ip nat postrouting { type nat hook postrouting priority 100 ; }"
+ExecStart=/usr/sbin/nft "add rule ip nat postrouting oifname eth0 masquerade"
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

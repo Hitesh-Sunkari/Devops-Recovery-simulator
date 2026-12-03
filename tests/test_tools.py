@@ -1,4 +1,5 @@
 from unittest.mock import MagicMock, patch
+import time
 import pytest
 
 from src.tools import kubernetes_tools, chaos_mesh_tools, prometheus_tools
@@ -23,7 +24,7 @@ def test_list_pods_parses_response():
     core_v1 = MagicMock()
     core_v1.list_namespaced_pod.return_value.items = [_fake_pod("cartservice-abc", restarts=2)]
     pods = kubernetes_tools.list_pods(core_v1, namespace="chaos-demo")
-    assert pods == [{"name": "cartservice-abc", "phase": "Running", "restart_count": 2, "labels": {"app": "cartservice-abc"}}]
+    assert pods == [{"name": "cartservice-abc", "phase": "Running", "ready": False, "restart_count": 2, "labels": {"app": "cartservice-abc"}}]
 
 
 def test_delete_pod_success():
@@ -74,6 +75,54 @@ def test_network_chaos_uses_correct_crd_plural_and_delay_action():
     assert kwargs["plural"] == "networkchaos"
     assert kwargs["body"]["spec"]["action"] == "delay"
     assert kwargs["body"]["spec"]["delay"]["latency"] == "500ms"
+
+
+def test_chaos_resource_carries_run_ownership_labels():
+    custom_api = MagicMock()
+    chaos_mesh_tools.create_network_chaos(
+        custom_api, {"app": "paymentservice"}, namespace="chaos-demo-run-123", run_id="run-123"
+    )
+    body = custom_api.create_namespaced_custom_object.call_args.kwargs["body"]
+    assert body["metadata"]["labels"] == {
+        "app.kubernetes.io/managed-by": "devops-recovery-simulator",
+        "chaos.devops.io/run-id": "run-123",
+    }
+
+
+def test_chaos_mesh_activation_requires_selected_and_all_injected_conditions():
+    custom_api = MagicMock()
+    custom_api.get_namespaced_custom_object.return_value = {
+        "status": {
+            "conditions": [
+                {"type": "Selected", "status": "True"},
+                {"type": "AllInjected", "status": "True"},
+            ],
+            "experiment": {"phase": "Injected"},
+        }
+    }
+
+    evidence = chaos_mesh_tools.wait_for_experiment_activation(
+        custom_api, "networkchaos", "network-chaos-test", namespace="chaos-demo",
+        timeout_seconds=0.01, poll_seconds=0.001,
+    )
+
+    assert evidence["selected"] is True
+    assert evidence["all_injected"] is True
+    assert evidence["phase"] == "Injected"
+
+
+def test_chaos_mesh_activation_times_out_when_only_resource_creation_is_confirmed():
+    custom_api = MagicMock()
+    custom_api.get_namespaced_custom_object.return_value = {
+        "metadata": {"name": "network-chaos-test"},
+        "status": {"conditions": [{"type": "Selected", "status": "False"}]},
+    }
+
+    with pytest.raises(TimeoutError, match="not confirmed active"):
+        chaos_mesh_tools.wait_for_experiment_activation(
+            custom_api, "networkchaos", "network-chaos-test", namespace="chaos-demo",
+            timeout_seconds=0.0, poll_seconds=0.001,
+        )
 
 
 def test_network_chaos_loss_action_for_packet_loss():
@@ -132,19 +181,75 @@ def test_collect_metrics_snapshot_maps_fields_correctly():
         [{"value": [0, "0.5"]}],    # cpu
         [{"value": [0, "0.4"]}],    # mem
         [{"value": [0, "2"]}],      # restarts
+        [{"value": [time.time(), "10"]}],  # target request counters are present
+        [{"value": [time.time(), "10"]}],  # target latency histogram is present
     ]
     snapshot = prometheus_tools.collect_metrics_snapshot(prom, "cartservice")
     assert snapshot.p50_latency_ms == pytest.approx(50.0)
     assert snapshot.p99_latency_ms == pytest.approx(200.0)
     assert snapshot.error_rate == pytest.approx(0.1)
     assert snapshot.pod_restarts == 2
+    assert snapshot.metrics_available is True
+    assert snapshot.sample_count == 2
+    assert snapshot.freshness_seconds is not None and snapshot.freshness_seconds < 180
+    prometheus_tools.reset_detected_scheme()
+
+
+def test_collect_metrics_snapshot_marks_missing_request_signals_unavailable():
+    prometheus_tools.reset_detected_scheme()
+    prom = MagicMock()
+    with patch.object(prometheus_tools, "detect_metric_scheme", return_value=MetricScheme.APP_NATIVE), \
+         patch.object(prometheus_tools, "get_latency_percentiles", return_value={"p50_latency_ms": 0, "p95_latency_ms": 0, "p99_latency_ms": 0}), \
+         patch.object(prometheus_tools, "get_success_and_error_rate", return_value={"success_rate": 1, "error_rate": 0}), \
+         patch.object(prometheus_tools, "get_resource_utilization", return_value={"cpu_utilization": 0, "memory_utilization": 0}), \
+         patch.object(prometheus_tools, "get_pod_restarts", return_value=0):
+        prom.custom_query.return_value = []
+        snapshot = prometheus_tools.collect_metrics_snapshot(prom, "paymentservice")
+    assert snapshot.metrics_available is False
+    assert set(snapshot.missing_signals) >= {"request counters", "request latency histogram"}
+    prometheus_tools.reset_detected_scheme()
+
+
+def test_collect_metrics_snapshot_rejects_stale_required_signals():
+    prometheus_tools.reset_detected_scheme()
+    prom = MagicMock()
+    old = time.time() - 300
+    stale = [{"value": [old, "1"]}]
+    with patch.object(prometheus_tools, "detect_metric_scheme", return_value=MetricScheme.APP_NATIVE), \
+         patch.object(prometheus_tools, "get_latency_percentiles", return_value={"p50_latency_ms": 10, "p95_latency_ms": 20, "p99_latency_ms": 30}), \
+         patch.object(prometheus_tools, "get_success_and_error_rate", return_value={"success_rate": 1, "error_rate": 0}), \
+         patch.object(prometheus_tools, "get_resource_utilization", return_value={"cpu_utilization": 0, "memory_utilization": 0}), \
+         patch.object(prometheus_tools, "get_pod_restarts", return_value=0):
+        prom.custom_query.return_value = stale
+        snapshot = prometheus_tools.collect_metrics_snapshot(prom, "paymentservice")
+    assert snapshot.metrics_available is False
+    assert snapshot.freshness_seconds is not None and snapshot.freshness_seconds >= 300
+    assert "freshness (sample older than 180 seconds)" in snapshot.missing_signals
     prometheus_tools.reset_detected_scheme()
 
 
 def test_instant_query_handles_empty_result_gracefully():
     prom = MagicMock()
     prom.custom_query.return_value = []
-    assert prometheus_tools._instant_query(prom, "up") == 0.0
+    assert prometheus_tools._instant_query(prom, "up") is None
+
+
+def test_collect_metrics_snapshot_rejects_failed_numeric_queries_even_with_fresh_series():
+    prometheus_tools.reset_detected_scheme()
+    prom = MagicMock()
+
+    def query(query):
+        if query.startswith("count("):
+            return [{"value": [time.time(), "1"]}]
+        raise RuntimeError("numeric Prometheus query failed")
+
+    prom.custom_query.side_effect = query
+    with patch.object(prometheus_tools, "detect_metric_scheme", return_value=MetricScheme.APP_NATIVE):
+        snapshot = prometheus_tools.collect_metrics_snapshot(prom, "paymentservice")
+
+    assert snapshot.metrics_available is False
+    assert any("numeric query unavailable" in item for item in snapshot.missing_signals)
+    prometheus_tools.reset_detected_scheme()
 
 
 # -- metric scheme detection tests --------------------------------------------#
@@ -175,15 +280,16 @@ def test_detect_metric_scheme_app_native():
 
 
 def test_detect_metric_scheme_fallback_to_istio():
-    """When neither metric exists, fallback to ISTIO."""
+    """When neither metric exists, fallback to CADVISOR."""
     prometheus_tools.reset_detected_scheme()
     prom = MagicMock()
     prom.custom_query.side_effect = [
         [],  # istio probe returns nothing
         [],  # http probe returns nothing
+        [],  # cadvisor probe returns nothing
     ]
     scheme = prometheus_tools.detect_metric_scheme(prom)
-    assert scheme == MetricScheme.ISTIO  # default fallback
+    assert scheme == MetricScheme.CADVISOR  # default fallback
     prometheus_tools.reset_detected_scheme()
 
 
@@ -219,6 +325,23 @@ def test_app_native_latency_queries_multiply_by_1000():
 
 def test_istio_error_rate_queries_use_destination_service_name():
     """Istio queries should use destination_service_name label, not service."""
+    prometheus_tools.reset_detected_scheme()
+
+
+def test_missing_istio_5xx_series_means_zero_errors_when_total_exists():
+    prometheus_tools.reset_detected_scheme()
+    prom = MagicMock()
+    prom.custom_query.side_effect = [
+        [{"value": [0, "100"]}],  # total requests exist
+        [{"value": [0, "0"]}],    # or vector(0) for absent 5xx series
+    ]
+
+    result = prometheus_tools.get_success_and_error_rate(
+        prom, "paymentservice", scheme=MetricScheme.ISTIO
+    )
+
+    assert result == {"success_rate": 1.0, "error_rate": 0.0}
+    assert "or vector(0)" in prom.custom_query.call_args_list[1][1]["query"]
     prometheus_tools.reset_detected_scheme()
     prom = MagicMock()
     prom.custom_query.side_effect = [

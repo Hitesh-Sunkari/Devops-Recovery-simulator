@@ -8,6 +8,10 @@ centralized in src/config.py::ChaosMeshConfig.plurals and referenced from
 here only -- never hardcoded inline.
 """
 from __future__ import annotations
+from datetime import datetime, timezone
+import logging
+import re
+import time
 import uuid
 from typing import Dict, Any, Optional
 
@@ -16,9 +20,21 @@ from kubernetes.client.rest import ApiException
 from src.config import CHAOS_MESH
 from src.state.schemas import FaultCategory
 
+logger = logging.getLogger(__name__)
+
 
 def _experiment_name(prefix: str) -> str:
     return f"{prefix}-{uuid.uuid4().hex[:8]}"
+
+
+def _resource_metadata(name: str, namespace: str, run_id: Optional[str] = None) -> Dict[str, Any]:
+    metadata: Dict[str, Any] = {"name": name, "namespace": namespace}
+    if run_id:
+        metadata["labels"] = {
+            "app.kubernetes.io/managed-by": "devops-recovery-simulator",
+            "chaos.devops.io/run-id": str(run_id),
+        }
+    return metadata
 
 
 def create_pod_chaos(
@@ -33,7 +49,7 @@ def create_pod_chaos(
     manifest = {
         "apiVersion": f"{CHAOS_MESH.group}/{CHAOS_MESH.version}",
         "kind": "PodChaos",
-        "metadata": {"name": name, "namespace": namespace},
+        "metadata": _resource_metadata(name, namespace, kwargs.get("run_id")),
         "spec": {
             "action": action,  # pod-kill | pod-failure | container-kill
             "mode": kwargs.get("mode", "one"),
@@ -75,7 +91,7 @@ def create_network_chaos(
     manifest = {
         "apiVersion": f"{CHAOS_MESH.group}/{CHAOS_MESH.version}",
         "kind": "NetworkChaos",
-        "metadata": {"name": name, "namespace": namespace},
+        "metadata": _resource_metadata(name, namespace, kwargs.get("run_id")),
         "spec": spec,
     }
     return custom_api.create_namespaced_custom_object(
@@ -98,7 +114,7 @@ def create_stress_chaos(
     manifest = {
         "apiVersion": f"{CHAOS_MESH.group}/{CHAOS_MESH.version}",
         "kind": "StressChaos",
-        "metadata": {"name": name, "namespace": namespace},
+        "metadata": _resource_metadata(name, namespace, kwargs.get("run_id")),
         "spec": {
             "mode": kwargs.get("mode", "one"),
             "selector": {"namespaces": [namespace], "labelSelectors": target_labels},
@@ -150,7 +166,7 @@ def create_http_chaos(
     manifest = {
         "apiVersion": f"{CHAOS_MESH.group}/{CHAOS_MESH.version}",
         "kind": "HTTPChaos",
-        "metadata": {"name": name, "namespace": namespace},
+        "metadata": _resource_metadata(name, namespace, kwargs.get("run_id")),
         "spec": spec,
     }
     return custom_api.create_namespaced_custom_object(
@@ -182,7 +198,7 @@ def create_dns_chaos(
     manifest = {
         "apiVersion": f"{CHAOS_MESH.group}/{CHAOS_MESH.version}",
         "kind": "DNSChaos",
-        "metadata": {"name": name, "namespace": namespace},
+        "metadata": _resource_metadata(name, namespace, kwargs.get("run_id")),
         "spec": spec,
     }
     return custom_api.create_namespaced_custom_object(
@@ -221,7 +237,7 @@ def create_io_chaos(
     manifest = {
         "apiVersion": f"{CHAOS_MESH.group}/{CHAOS_MESH.version}",
         "kind": "IOChaos",
-        "metadata": {"name": name, "namespace": namespace},
+        "metadata": _resource_metadata(name, namespace, kwargs.get("run_id")),
         "spec": spec,
     }
     return custom_api.create_namespaced_custom_object(
@@ -253,7 +269,7 @@ def create_time_chaos(
     manifest = {
         "apiVersion": f"{CHAOS_MESH.group}/{CHAOS_MESH.version}",
         "kind": "TimeChaos",
-        "metadata": {"name": name, "namespace": namespace},
+        "metadata": _resource_metadata(name, namespace, kwargs.get("run_id")),
         "spec": spec,
     }
     return custom_api.create_namespaced_custom_object(
@@ -316,11 +332,19 @@ def inject_fault(custom_api, fault_category: FaultCategory, target_labels: Dict[
         FaultCategory.NETWORK_LATENCY: lambda: create_network_chaos(custom_api, target_labels, namespace, **kwargs),
         FaultCategory.RESOURCE_EXHAUSTION: lambda: create_stress_chaos(custom_api, target_labels, namespace, **kwargs),
         FaultCategory.PACKET_LOSS: lambda: create_network_chaos(custom_api, target_labels, namespace, loss_percent=kwargs.pop("loss_percent", 20), **kwargs),
-        FaultCategory.CONFIGURATION_DRIFT: lambda: {"drift_injected": kubernetes_tools.inject_configuration_drift(apps_v1, target_service, namespace=namespace)},
+        FaultCategory.CONFIGURATION_DRIFT: lambda: _inject_configuration_drift_or_raise(
+            kubernetes_tools, apps_v1, target_service, namespace
+        ),
     }
     if fault_category not in dispatch:
         raise ValueError(f"No dispatch for fault category: {fault_category}")
     return dispatch[fault_category]()
+
+
+def _inject_configuration_drift_or_raise(kubernetes_tools, apps_v1, target_service, namespace):
+    if not kubernetes_tools.inject_configuration_drift(apps_v1, target_service, namespace=namespace):
+        raise RuntimeError(f"Configuration drift was not injected: deployment {namespace}/{target_service} could not be patched")
+    return {"drift_injected": True}
 
 
 def delete_experiment(custom_api, crd_kind_plural: str, name: str, namespace: str = CHAOS_MESH.namespace) -> bool:
@@ -334,4 +358,149 @@ def delete_experiment(custom_api, crd_kind_plural: str, name: str, namespace: st
         if e.status == 404:
             return False
         raise
+
+
+def wait_for_experiment_activation(
+    custom_api,
+    crd_kind_plural: str,
+    name: str,
+    namespace: str = CHAOS_MESH.namespace,
+    timeout_seconds: float = 15.0,
+    poll_seconds: float = 0.5,
+) -> Dict[str, Any]:
+    """Wait until Chaos Mesh confirms selection and injection on target pods."""
+    deadline = time.monotonic() + timeout_seconds
+    last_status: Dict[str, Any] = {}
+    while True:
+        obj = custom_api.get_namespaced_custom_object(
+            group=CHAOS_MESH.group,
+            version=CHAOS_MESH.version,
+            namespace=namespace,
+            plural=crd_kind_plural,
+            name=name,
+        )
+        status = obj.get("status") or {}
+        conditions = {
+            str(condition.get("type")): condition
+            for condition in status.get("conditions", [])
+            if isinstance(condition, dict)
+        }
+        selected = conditions.get("Selected", {}).get("status") == "True"
+        injected = conditions.get("AllInjected", {}).get("status") == "True"
+        phase = (status.get("experiment") or {}).get("phase")
+        last_status = {
+            "selected": selected,
+            "all_injected": injected,
+            "phase": phase,
+            "conditions": conditions,
+        }
+        if selected and injected:
+            return last_status
+        if time.monotonic() >= deadline:
+            details = ", ".join(
+                f"{name}={condition.get('status')} ({condition.get('reason') or condition.get('message') or 'no reason'})"
+                for name, condition in conditions.items()
+            ) or f"phase={phase or 'not reported'}"
+            raise TimeoutError(
+                f"Chaos Mesh {crd_kind_plural}/{name} was created but not confirmed active "
+                f"within {timeout_seconds:.1f}s: {details}"
+            )
+        time.sleep(min(poll_seconds, max(0.0, deadline - time.monotonic())))
+
+
+def wait_for_experiment_removal(
+    custom_api,
+    crd_kind_plural: str,
+    name: str,
+    namespace: str = CHAOS_MESH.namespace,
+    timeout_seconds: float = 15.0,
+    poll_seconds: float = 0.5,
+) -> bool:
+    """Verify the named Chaos Mesh object is absent after requesting deletion."""
+    deadline = time.monotonic() + timeout_seconds
+    while True:
+        try:
+            custom_api.get_namespaced_custom_object(
+                group=CHAOS_MESH.group,
+                version=CHAOS_MESH.version,
+                namespace=namespace,
+                plural=crd_kind_plural,
+                name=name,
+            )
+        except ApiException as exc:
+            if exc.status == 404:
+                return True
+            raise
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(min(poll_seconds, max(0.0, deadline - time.monotonic())))
+
+
+def cleanup_expired_experiments(
+    custom_api,
+    namespace: str = CHAOS_MESH.namespace,
+    grace_seconds: int = 120,
+) -> list[str]:
+    """Remove expired experiment CRs created by this simulator in one namespace.
+
+    Chaos Mesh can leave completed PodChaos objects in phase ``Injected``
+    because pod-kill is not reversible. Their CRs must still be removed or a
+    later run can inherit stale experiment state. Only simulator-generated
+    names are considered, and objects are retained until their configured
+    duration plus a grace period has elapsed.
+    """
+    prefixes = {
+        "pod_chaos": "pod-chaos-",
+        "network_chaos": "network-chaos-",
+        "stress_chaos": "stress-chaos-",
+        "http_chaos": "http-chaos-",
+        "dns_chaos": "dns-chaos-",
+        "io_chaos": "io-chaos-",
+        "time_chaos": "time-chaos-",
+    }
+
+    def duration_seconds(value: str) -> Optional[int]:
+        match = re.fullmatch(r"\s*(\d+)\s*([smh])\s*", str(value or ""))
+        if not match:
+            return None
+        amount = int(match.group(1))
+        return amount * {"s": 1, "m": 60, "h": 3600}[match.group(2)]
+
+    now = datetime.now(timezone.utc)
+    removed: list[str] = []
+    for resource_type, prefix in prefixes.items():
+        plural = CHAOS_MESH.plurals[resource_type]
+        response = custom_api.list_namespaced_custom_object(
+            group=CHAOS_MESH.group,
+            version=CHAOS_MESH.version,
+            namespace=namespace,
+            plural=plural,
+        )
+        for item in response.get("items", []):
+            metadata = item.get("metadata", {})
+            name = str(metadata.get("name", ""))
+            if not name.startswith(prefix):
+                continue
+            labels = metadata.get("labels", {}) or {}
+            if (
+                labels.get("app.kubernetes.io/managed-by") != "devops-recovery-simulator"
+                or not labels.get("chaos.devops.io/run-id")
+            ):
+                logger.info("Leaving simulator-like Chaos Mesh object %s without matching ownership labels", name)
+                continue
+            created_text = metadata.get("creationTimestamp")
+            duration = duration_seconds(item.get("spec", {}).get("duration"))
+            if not created_text or duration is None:
+                continue
+            try:
+                created = datetime.fromisoformat(str(created_text).replace("Z", "+00:00"))
+                if created.tzinfo is None:
+                    created = created.replace(tzinfo=timezone.utc)
+            except ValueError:
+                continue
+            if (now - created).total_seconds() <= duration + grace_seconds:
+                continue
+            delete_experiment(custom_api, plural, name, namespace)
+            removed.append(f"{resource_type}/{name}")
+    return removed
 

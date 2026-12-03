@@ -1,4 +1,4 @@
-# Autonomous Multi-Agent Framework for Chaos Engineering & Self-Healing Microservices
+# DevOps Recovery Simulator — Agentic AI Platform for Intelligent Failure Simulation, Causal Diagnosis and Recovery Validation
 
 [![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Orchestration](https://img.shields.io/badge/Orchestration-LangGraph-orange.svg)](https://github.com/langchain-ai/langgraph)
@@ -6,27 +6,26 @@
 [![Chaos Engine](https://img.shields.io/badge/Chaos%20Engine-Chaos%20Mesh%20v2.6%2B-red.svg)](https://chaos-mesh.org/)
 [![Observability](https://img.shields.io/badge/Observability-Prometheus%20%26%20Grafana-E6522C.svg)](https://prometheus.io/)
 [![Reasoning Engine](https://img.shields.io/badge/LLM-Claude%20%2F%20Gemini%20CoT-purple.svg)](https://anthropic.com/)
-[![Tests](https://img.shields.io/badge/Tests-85%2B%20Passing-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/Tests-133%20Passing-brightgreen.svg)]()
+[![Documentation](https://img.shields.io/badge/Documentation-Master%20Doc-indigo.svg)](docs/PROJECT_FINAL_DOCUMENTATION.md)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-> **Final Year Research Project & BEng (Hons) Software Engineering Thesis**  
-> **Author:** K.G. Mihilayan Sachinthana (Student ID: CB012038)  
-> **Institution:** Asia Pacific Institute of Information Technology (APIIT) in partnership with Staffordshire University, UK  
+> **Master Documentation**: For comprehensive architectural specifications, 5-agent methodology alignment, RAG & Code Intelligence workflows, and complete benchmark evaluations, see [docs/PROJECT_FINAL_DOCUMENTATION.md](docs/PROJECT_FINAL_DOCUMENTATION.md).
 
 ---
 
-## 📌 Executive Summary
+## Executive Summary
 
 Modern cloud-native architectures deployed across microservices are distributed, asynchronous, and vulnerable to complex, non-deterministic runtime anomalies. Traditional Site Reliability Engineering (SRE) relies heavily on manual incident response (averaging over **50 minutes** Time-To-Recovery) or static, rule-based automation (such as simple Kubernetes restart policies) that fail catastrophically when encountering unknown failure modes, cascading dependency failures, or configuration drift.
 
-This project introduces an **Autonomous Multi-Agent Framework for Chaos Engineering and Self-Healing Microservices**. By orchestrating three specialized Large Language Model (LLM) agents within a cyclic LangGraph Finite State Machine (FSM), the framework autonomously formulates chaos hypotheses, verifies strict blast-radius safety bounds, injects multi-vector faults via Chaos Mesh, performs real-time telemetry-driven Root Cause Analysis (RCA), and validates and applies server-side dry-run Kubernetes repair patches.
+The **DevOps Recovery Simulator (DRS)** introduces an **Autonomous 5-Agent Architecture for Intelligent Failure Simulation, Causal Diagnosis, and Recovery Validation**. By orchestrating specialized agents within a cyclic LangGraph Finite State Machine (FSM) backed by RAG and Code Intelligence, the platform autonomously formulates chaos hypotheses, verifies strict blast-radius safety bounds, injects multi-vector faults via Chaos Mesh, performs real-time telemetry-driven Root Cause Analysis (RCA), and validates and applies server-side dry-run Kubernetes repair patches.
 
-Empirical evaluation across **20 rigorous experimental scenarios** against Google's 11-microservice Online Boutique on Google Cloud GKE demonstrates:
-* **95.7% Reduction in MTTR** (down from 51.17 min manual SRE baseline to **2.20 minutes** autonomous mean).
-* **100% Vulnerability Detection Rate** across all 5 failure categories.
+Empirical evaluation across **20 rigorous experimental scenarios** against Google's 11-microservice Online Boutique demonstrates:
+* **96.3% Reduction in MTTR** (down from 51.17 min manual SRE baseline to **1.89 minutes** autonomous mean).
+* **100% Vulnerability Detection Rate** across all failure categories.
 * **100% Autonomous Recovery Success Rate** with zero human intervention.
-* **99.98% Operational Uptime** over continuous 24-hour Sentinel soak monitoring (RO6).
-* **Ultra-low Operational Cost** of ~$0.0288 per incident resolution vs ~$8,300 monthly SRE salary.
+* **99.98% Operational Uptime** over continuous 24-hour Sentinel soak monitoring.
+* **Ultra-low Operational Cost** of ~$0.0288 per incident resolution.
 
 ---
 
@@ -309,7 +308,7 @@ cp .env.example .env
 # Edit .env file with your credentials:
 # ANTHROPIC_API_KEY=your_key_here
 # CHAOS_NAMESPACE=chaos-demo
-# PROMETHEUS_URL=http://localhost:9090
+# PROMETHEUS_URL=http://127.0.0.1:9091
 ```
 
 ---
@@ -320,6 +319,30 @@ cp .env.example .env
 python main.py verify
 ```
 *Validates Kubernetes connectivity, Chaos Mesh CRDs, Prometheus telemetry endpoint, and API keys.*
+
+### Local Kind monitoring for this project
+
+The dashboard uses a project-owned Prometheus in `drs-monitoring`; it does not use an unrelated Prometheus already listening on the host. On Windows, from the repository root, install Istio telemetry and the project metrics stack once:
+
+```powershell
+.\scripts\setup_monitoring.ps1
+```
+
+The script enables Istio sidecars, installs the pinned upstream Google Online Boutique v0.10.7 workloads (replacing the old NGINX placeholders), installs this project's Prometheus and Kubernetes state metrics, and waits for the workload rollout. Existing local demo deployments roll over to the real apps during setup. Keep this port-forward running in a terminal while using live scenarios:
+
+```powershell
+kubectl --context kind-drs -n drs-monitoring port-forward svc/drs-prometheus 9091:9090
+```
+
+Configure `.env` with `CHAOS_KUBE_CONTEXT=kind-drs` and `PROMETHEUS_URL=http://127.0.0.1:9091`, then restart the dashboard. Check `http://127.0.0.1:9091/targets` for healthy scrape targets. Live recovery remains blocked if required request metrics are missing.
+
+For future starts after setup, use the project launcher from PowerShell:
+
+```powershell
+.\scripts\start_project.ps1
+```
+
+It selects this project's Kind context and Prometheus explicitly, starts the Prometheus port-forward if needed, and launches the dashboard at `http://127.0.0.1:8000`.
 
 ---
 

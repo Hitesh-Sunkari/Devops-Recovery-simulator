@@ -6,7 +6,9 @@ to loading one from kubeconfig) so tests can pass a MagicMock instead of
 talking to a real cluster.
 """
 from __future__ import annotations
+import logging
 import subprocess
+import time
 from typing import Optional, List, Dict, Any
 
 from kubernetes import client, config as k8s_config
@@ -14,22 +16,33 @@ from kubernetes.client.rest import ApiException
 
 from src.config import K8S
 
+logger = logging.getLogger(__name__)
 
-def load_kube_clients():
-    """Load kubeconfig (current or specified context) and return (core_v1, apps_v1)."""
+
+def load_kube_clients(kubeconfig_path: Optional[str] = None, context: Optional[str] = None):
+    """Load kubeconfig (current, custom file, or specified context) and return (core_v1, apps_v1)."""
+    cfg_path = kubeconfig_path or K8S.kubeconfig_path
+    ctx = context or K8S.context
     try:
-        if K8S.kubeconfig_path:
-            if K8S.context:
-                k8s_config.load_kube_config(config_file=K8S.kubeconfig_path, context=K8S.context)
+        if cfg_path:
+            if ctx:
+                k8s_config.load_kube_config(config_file=cfg_path, context=ctx)
             else:
-                k8s_config.load_kube_config(config_file=K8S.kubeconfig_path)
-        elif K8S.context:
-            k8s_config.load_kube_config(context=K8S.context)
+                k8s_config.load_kube_config(config_file=cfg_path)
+        elif ctx:
+            k8s_config.load_kube_config(context=ctx)
         else:
             k8s_config.load_kube_config()
     except Exception:
         k8s_config.load_incluster_config()
-    return client.CoreV1Api(), client.AppsV1Api()
+
+    try:
+        conf = client.Configuration.get_default_copy()
+        conf.retries = 0
+        api_client = client.ApiClient(conf)
+        return client.CoreV1Api(api_client), client.AppsV1Api(api_client)
+    except Exception:
+        return client.CoreV1Api(), client.AppsV1Api()
 
 
 def list_pods(core_v1, namespace: str = K8S.namespace, label_selector: str = "") -> List[Dict[str, Any]]:
@@ -38,6 +51,10 @@ def list_pods(core_v1, namespace: str = K8S.namespace, label_selector: str = "")
         {
             "name": p.metadata.name,
             "phase": p.status.phase,
+            "ready": any(
+                condition.type == "Ready" and condition.status == "True"
+                for condition in (p.status.conditions or [])
+            ),
             "restart_count": sum(cs.restart_count for cs in (p.status.container_statuses or [])),
             "labels": p.metadata.labels or {},
         }
@@ -78,11 +95,74 @@ def scale_deployment(apps_v1, name: str, replicas: int, namespace: str = K8S.nam
         raise
 
 
+def recover_deployment_readiness(
+    core_v1,
+    apps_v1,
+    name: str,
+    namespace: str = K8S.namespace,
+    timeout_seconds: float = 60.0,
+    poll_interval_seconds: float = 2.0,
+    wait_before_replacing_unready_seconds: float = 20.0,
+) -> tuple[bool, str]:
+    """Wait for a Deployment to restore its desired replicas after an incident.
+
+    Kubernetes controllers normally replace a pod removed by PodChaos. Give
+    that self-healing path time to work first. If readiness remains below the
+    desired replica count, delete at most one unready pod and continue waiting;
+    never remove healthy replicas as a group.
+    """
+    started = time.monotonic()
+    deadline = started + max(timeout_seconds, 0.0)
+    replacement_requested = False
+    last_ready = 0
+    desired = 0
+
+    while True:
+        deployment = apps_v1.read_namespaced_deployment(name=name, namespace=namespace)
+        spec = getattr(deployment, "spec", None)
+        status = getattr(deployment, "status", None)
+        metadata = getattr(deployment, "metadata", None)
+        desired = int(getattr(spec, "replicas", 0) or 0)
+        last_ready = int(getattr(status, "ready_replicas", 0) or 0)
+        updated = int(getattr(status, "updated_replicas", 0) or 0)
+        generation = int(getattr(metadata, "generation", 0) or 0)
+        observed = int(getattr(status, "observed_generation", 0) or 0)
+
+        if desired > 0 and last_ready >= desired and updated >= desired and observed >= generation:
+            if replacement_requested:
+                return True, f"Replaced one unready pod; Deployment is ready ({last_ready}/{desired} replicas)."
+            return True, f"Kubernetes restored the Deployment ({last_ready}/{desired} replicas ready)."
+
+        now = time.monotonic()
+        if (
+            not replacement_requested
+            and now - started >= wait_before_replacing_unready_seconds
+            and now < deadline
+        ):
+            pods = list_pods(core_v1, namespace=namespace, label_selector=f"app={name}")
+            unready = [pod for pod in pods if not pod["ready"] and pod["phase"] != "Succeeded"]
+            if unready:
+                # Replace only one pod per recovery attempt to preserve any
+                # available replicas and let the Deployment controller refill it.
+                core_v1.delete_namespaced_pod(
+                    name=unready[0]["name"], namespace=namespace, grace_period_seconds=5
+                )
+                replacement_requested = True
+
+        if now >= deadline:
+            action = "one unready pod was replaced" if replacement_requested else "no pod was deleted"
+            return False, (
+                f"Deployment did not become ready within {timeout_seconds:.0f}s: "
+                f"{last_ready}/{desired} replicas ready; {action}."
+            )
+        time.sleep(min(poll_interval_seconds, max(deadline - now, 0.0)))
+
+
 def dry_run_apply(apps_v1, manifest: dict, namespace: str = K8S.namespace) -> tuple[bool, str]:
     """
-    Server-side dry-run validation before any remediation manifest is applied
-    for real. This is the primary hallucination-catching safety net for the
-    Remediation agent (paper Section IV.D).
+    Optional server-side dry-run helper for Deployment patches. The standard
+    five-agent recovery path currently uses typed recovery helpers and does not
+    call this function automatically.
     """
     try:
         if manifest.get("kind") == "Deployment":
@@ -140,11 +220,56 @@ def inject_configuration_drift(apps_v1, deployment_name: str, namespace: str = K
         return True
     except ApiException as e:
         if e.status == 404:
-            # Fallback: try patching without container name restriction
-            return True
-        return True
+            logger.error("Configuration drift target deployment %s/%s was not found", namespace, deployment_name)
+        else:
+            logger.exception("Failed to inject configuration drift into %s/%s", namespace, deployment_name)
+        return False
     except Exception:
-        return True
+        logger.exception("Failed to inject configuration drift into %s/%s", namespace, deployment_name)
+        return False
+
+
+def revert_configuration_drift(
+    apps_v1,
+    deployment_name: str,
+    namespace: str = K8S.namespace,
+    baseline_env: Optional[List[Dict[str, str]]] = None,
+) -> tuple[bool, str]:
+    """
+    Restore deployment configuration to known-good baseline, removing injected drift
+    and restoring verified environment variables.
+    """
+    clean_env = baseline_env if baseline_env is not None else [{"name": "PORT", "value": "8080"}]
+    patch_body = {
+        "kind": "Deployment",
+        "metadata": {"name": deployment_name, "namespace": namespace},
+        "spec": {
+            "template": {
+                "spec": {
+                    "containers": [
+                        {
+                            "name": "server",
+                            "env": clean_env,
+                        }
+                    ]
+                }
+            }
+        }
+    }
+    # Optional server-side dry run verification
+    try:
+        ok_dry, dry_msg = dry_run_apply(apps_v1, patch_body, namespace=namespace)
+        if not ok_dry:
+            logger.warning("Dry-run warning for config revert patch %s/%s: %s", namespace, deployment_name, dry_msg)
+    except Exception:
+        pass
+
+    try:
+        apps_v1.patch_namespaced_deployment(name=deployment_name, namespace=namespace, body=patch_body)
+        return True, f"Reverted configuration drift for {deployment_name}; restored baseline environment."
+    except Exception as exc:
+        logger.exception("Failed to revert configuration drift on %s/%s: %s", namespace, deployment_name, exc)
+        return False, f"Configuration revert failed: {exc}"
 
 
 def get_pod_health(core_v1, namespace: str = K8S.namespace) -> Dict[str, Any]:
@@ -158,3 +283,37 @@ def get_pod_health(core_v1, namespace: str = K8S.namespace) -> Dict[str, Any]:
         "total_restarts": total_restarts,
         "unhealthy_pods": [p["name"] for p in pods if p["phase"] != "Running"],
     }
+
+
+def get_namespaced_events(core_v1, namespace: str = K8S.namespace, limit: int = 10) -> List[Dict[str, Any]]:
+    """Retrieve recent Kubernetes events for the namespace."""
+    if core_v1 is None:
+        return []
+    try:
+        events = core_v1.list_namespaced_event(namespace=namespace)
+        items = events.items if hasattr(events, "items") else []
+        res = []
+        for e in sorted(items, key=lambda x: str(getattr(x, "last_timestamp", None) or getattr(x, "event_time", None) or ""), reverse=True)[:limit]:
+            res.append({
+                "type": getattr(e, "type", "Normal"),
+                "reason": getattr(e, "reason", "Unknown"),
+                "message": getattr(e, "message", ""),
+                "object": getattr(getattr(e, "involved_object", None), "name", ""),
+                "kind": getattr(getattr(e, "involved_object", None), "kind", ""),
+            })
+        return res
+    except Exception as exc:
+        logger.debug("Failed to list namespaced events for %s: %s", namespace, exc)
+        return []
+
+
+def get_pod_logs(core_v1, pod_name: str, namespace: str = K8S.namespace, tail_lines: int = 25) -> List[str]:
+    """Retrieve recent pod logs for diagnostic context."""
+    if core_v1 is None:
+        return []
+    try:
+        logs_str = core_v1.read_namespaced_pod_log(name=pod_name, namespace=namespace, tail_lines=tail_lines)
+        return logs_str.splitlines() if isinstance(logs_str, str) else []
+    except Exception as exc:
+        logger.debug("Failed to fetch logs for pod %s: %s", pod_name, exc)
+        return []

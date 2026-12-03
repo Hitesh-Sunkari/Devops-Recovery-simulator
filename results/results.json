@@ -3,120 +3,4925 @@
     "scenario_id": "pod_termination-01",
     "arm": "proposed",
     "fault_category": "pod_termination",
-    "ttr_seconds": 122.33,
+    "ttr_seconds": 15,
     "recovered": true,
     "vulnerability_detected": true,
-    "is_simulated": false,
-    "notes": "",
-    "api_cost_usd": 0.012,
-    "cycles_used": 5,
-    "wall_clock_seconds": 122.33,
+    "is_simulated": true,
+    "notes": "simulated wall-clock 2.83s",
+    "api_cost_usd": null,
+    "cycles_used": 2,
+    "wall_clock_seconds": 2.83,
+    "trace_data": {
+      "experiment_log": [
+        {
+          "cycle": 1,
+          "phase": "system_intelligence",
+          "timestamp": "2026-11-22T12:59:42.613354+00:00",
+          "detail": {
+            "overall_status": "steady",
+            "health_status": "steady",
+            "degraded_services": [],
+            "metrics": {
+              "timestamp": "2026-11-22T12:59:42.613354+00:00",
+              "p50_latency_ms": 0.0,
+              "p95_latency_ms": 0.0,
+              "p99_latency_ms": 50.67271789927344,
+              "success_rate": 1.0,
+              "error_rate": 0.0,
+              "cpu_utilization": 0.0,
+              "memory_utilization": 0.0,
+              "pod_restarts": 0,
+              "metrics_available": true,
+              "sample_count": 0,
+              "freshness_seconds": null,
+              "missing_signals": []
+            }
+          }
+        },
+        {
+          "cycle": 1,
+          "phase": "incident_investigator",
+          "timestamp": "2026-11-22T12:59:42.616130+00:00",
+          "detail": {
+            "root_cause_service": null,
+            "blast_radius": 0.0
+          }
+        },
+        {
+          "cycle": 1,
+          "phase": "experiment_planner",
+          "timestamp": "2026-11-22T12:59:43.669031+00:00",
+          "detail": {
+            "target_service": "cartservice",
+            "decision": "approved",
+            "fault_category": "pod_termination",
+            "blast_radius_fraction": 0.273,
+            "affected_services": [
+              "frontend",
+              "cartservice",
+              "checkoutservice"
+            ],
+            "dependency_service_count": 11,
+            "authorization_reason": "Within blast-radius budget and not flagged as high-risk.",
+            "decision_source": "deterministic_fallback",
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
+          }
+        },
+        {
+          "cycle": 1,
+          "phase": "fault_injector",
+          "timestamp": "2026-11-22T12:59:43.669031+00:00",
+          "detail": {
+            "target_service": "cartservice",
+            "fault_category": "pod_termination",
+            "resource_created": false,
+            "activation_verified": true,
+            "activation_evidence": "simulated fault applied",
+            "resource_kind": null,
+            "resource_name": null,
+            "receipt": null
+          }
+        },
+        {
+          "cycle": 2,
+          "phase": "system_intelligence",
+          "timestamp": "2026-11-22T12:59:43.673204+00:00",
+          "detail": {
+            "overall_status": "critical",
+            "health_status": "critical",
+            "degraded_services": [
+              {
+                "service": "cartservice",
+                "status": "critical",
+                "error_rate": 0.3017739677234297,
+                "p99_latency_ms": 746.25,
+                "health_score": 0.0
+              }
+            ],
+            "metrics": {
+              "timestamp": "2026-11-22T12:59:43.673204+00:00",
+              "p50_latency_ms": 0.0,
+              "p95_latency_ms": 0.0,
+              "p99_latency_ms": 746.25,
+              "success_rate": 1.0,
+              "error_rate": 0.3017739677234297,
+              "cpu_utilization": 0.5,
+              "memory_utilization": 0.0,
+              "pod_restarts": 1,
+              "metrics_available": true,
+              "sample_count": 0,
+              "freshness_seconds": null,
+              "missing_signals": []
+            }
+          }
+        },
+        {
+          "cycle": 2,
+          "phase": "incident_investigator",
+          "timestamp": "2026-11-22T12:59:44.083085+00:00",
+          "detail": {
+            "root_cause_service": "cartservice",
+            "blast_radius": 0.091
+          }
+        },
+        {
+          "cycle": 2,
+          "phase": "recovery",
+          "timestamp": "2026-11-22T12:59:44.375195+00:00",
+          "detail": {
+            "category": "restart_based",
+            "success": true,
+            "proposed_category": "restart_based",
+            "proposed_action": "kubectl rollout restart deployment/cartservice -n chaos-demo",
+            "authorization_decision": "APPROVED",
+            "authorized_category": "restart_based",
+            "executor_operation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+            "executor_success": true,
+            "decision_source": "deterministic_fallback",
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+            "provider": "fallback",
+            "model": null,
+            "latency_seconds": 0.28,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "attempted": true,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "structured_output_valid": null
+          }
+        },
+        {
+          "cycle": 2,
+          "phase": "fault_cleanup",
+          "timestamp": "2026-11-22T12:59:44.375195+00:00",
+          "detail": {
+            "attempted": null,
+            "verified": null,
+            "resource_removed": null
+          }
+        },
+        {
+          "cycle": 2,
+          "phase": "validation",
+          "timestamp": "2026-11-22T12:59:45.405651+00:00",
+          "detail": {
+            "verification_passed": true,
+            "status": "steady",
+            "health_score": 100.0,
+            "recovery_attempts": 1,
+            "fault_removal_verified": true,
+            "related_services_checked": [],
+            "failed_criteria": []
+          }
+        }
+      ],
+      "incident_analysis": {
+        "system_intelligence": {
+          "overall_status": "critical",
+          "composite_health_status": "critical",
+          "monitored_services_count": 11,
+          "metrics_available_count": 11,
+          "unavailable_services": [],
+          "degraded_services": [
+            {
+              "service": "cartservice",
+              "status": "critical",
+              "error_rate": 0.3017739677234297,
+              "p99_latency_ms": 746.25,
+              "health_score": 0.0
+            }
+          ],
+          "absolute_violations": [
+            {
+              "service": "cartservice",
+              "status": "critical",
+              "error_rate": 0.3017739677234297,
+              "p99_latency_ms": 746.25,
+              "health_score": 0.0
+            }
+          ],
+          "baseline_relative_anomalies": [
+            {
+              "service": "cartservice",
+              "metric": "p99_latency_ms",
+              "baseline": 50.7,
+              "current": 746.2,
+              "delta_ms": 695.6,
+              "factor": 14.7,
+              "reason": "p99 latency increased 695.6 ms (14.7x baseline 50.7 ms)"
+            },
+            {
+              "service": "cartservice",
+              "metric": "error_rate",
+              "baseline": 0.0,
+              "current": 0.3018,
+              "delta": 0.3018,
+              "reason": "error rate increased by 30.18%"
+            }
+          ],
+          "anomaly_detected": true,
+          "confidence": 0.95,
+          "supporting_evidence": [
+            "cartservice crossed absolute health threshold (status=critical, p99=746.2ms, errors=30.18%)",
+            "cartservice baseline-relative anomaly: p99 latency increased 695.6 ms (14.7x baseline 50.7 ms)",
+            "cartservice baseline-relative anomaly: error rate increased by 30.18%"
+          ],
+          "uncertainty_factors": [],
+          "affected_services": [
+            "cartservice"
+          ],
+          "missing_evidence": [],
+          "reasoning_summary": "Evaluated 11 services. Detected 1 service(s) exceeding absolute health threshold.",
+          "decision_source": "deterministic"
+        },
+        "incident_investigator": {
+          "root_cause_service": "cartservice",
+          "blast_radius_fraction": 0.091,
+          "blast_radius_numerator": 1,
+          "blast_radius_denominator": 11,
+          "within_safety_budget": true,
+          "affected_services": [
+            "frontend",
+            "cartservice",
+            "checkoutservice"
+          ],
+          "topology_affected_services": [
+            "frontend",
+            "cartservice",
+            "checkoutservice"
+          ],
+          "topology_blast_radius_fraction": 0.273,
+          "topology_numerator": 3,
+          "anomaly_details": [
+            {
+              "service": "cartservice",
+              "error_rate": 0.3017739677234297,
+              "p99_latency_ms": 746.25,
+              "baseline_p99_latency_ms": 50.67271789927344,
+              "p99_latency_delta_ms": 695.5772821007265,
+              "reasons": [
+                "error rate above 5%",
+                "p99 latency above 400 ms"
+              ]
+            }
+          ],
+          "code_intelligence_evidence": [
+            {
+              "symbol": "CartServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_0ddf0d6f/src/emailservice/demo_pb2_grpc.py",
+              "line": 24,
+              "source": "Code Intelligence symbol index"
+            },
+            {
+              "symbol": "CartServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_0ddf0d6f/src/recommendationservice/demo_pb2_grpc.py",
+              "line": 24,
+              "source": "Code Intelligence symbol index"
+            },
+            {
+              "symbol": "CartServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_40e98ba5/src/emailservice/demo_pb2_grpc.py",
+              "line": 24,
+              "source": "Code Intelligence symbol index"
+            }
+          ],
+          "telemetry_anomaly_count": 1,
+          "telemetry_anomaly_services": [
+            "cartservice"
+          ],
+          "telemetry_anomaly_fraction": 0.091,
+          "observed_service_count": 11,
+          "unavailable_services": [],
+          "dependency_service_count": 11,
+          "safety_budget_fraction": 0.3,
+          "evidence": "Telemetry breaches isolated on cartservice.",
+          "confidence_score": 0.85,
+          "uncertainty_factors": [],
+          "hypotheses": [
+            {
+              "candidate_service": "cartservice",
+              "likelihood": "HIGH",
+              "confidence_score": 0.85,
+              "supporting_evidence": "Telemetry metric breaches observed on cartservice.",
+              "contradicting_evidence": "No conflicting telemetry from upstream dependencies.",
+              "causal_mechanism": "Direct degradation on cartservice propagating downstream."
+            }
+          ],
+          "decision_source": "deterministic_fallback",
+          "rag_citations": [
+            {
+              "doc_id": "mem-inc-harness-pod_termination-01-1793216773",
+              "title": "Simulated Incident Recovery Exemplar: cartservice (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Incident [harness-pod_termination-01-1793216773] (SIMULATED):\nTarget Microservice: cartservice\nFault Injected: pod_termination\nExecution Mode: Si"
+            },
+            {
+              "doc_id": "mem-inc-harness-pod_termination-01-1793225659",
+              "title": "Verified Live Incident Recovery: cartservice (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Incident [harness-pod_termination-01-1793225659] (LIVE CLUSTER):\nTarget Microservice: cartservice\nFault Injected: pod_termination\nExecution Mode:"
+            }
+          ],
+          "likely_causal_path": [
+            "cartservice"
+          ],
+          "model": null,
+          "provider": "fallback",
+          "latency_seconds": 0.41,
+          "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      },
+      "current_metrics": {
+        "timestamp": "2026-11-22T12:59:44.376695+00:00",
+        "p50_latency_ms": 0.0,
+        "p95_latency_ms": 0.0,
+        "p99_latency_ms": 46.081719416429124,
+        "success_rate": 1.0,
+        "error_rate": 0.0,
+        "cpu_utilization": 0.0,
+        "memory_utilization": 0.0,
+        "pod_restarts": 0,
+        "metrics_available": true,
+        "sample_count": 0,
+        "freshness_seconds": null,
+        "missing_signals": []
+      },
+      "service_metrics": {
+        "frontend": {
+          "timestamp": "2026-11-22T12:59:43.673204+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "cartservice": {
+          "timestamp": "2026-11-22T12:59:43.673204+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 746.25,
+          "success_rate": 1.0,
+          "error_rate": 0.3017739677234297,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.0,
+          "pod_restarts": 1,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "checkoutservice": {
+          "timestamp": "2026-11-22T12:59:43.673204+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "recommendationservice": {
+          "timestamp": "2026-11-22T12:59:43.673204+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "paymentservice": {
+          "timestamp": "2026-11-22T12:59:43.673204+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "shippingservice": {
+          "timestamp": "2026-11-22T12:59:43.673204+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "emailservice": {
+          "timestamp": "2026-11-22T12:59:43.673204+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "currencyservice": {
+          "timestamp": "2026-11-22T12:59:43.673204+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "productcatalogservice": {
+          "timestamp": "2026-11-22T12:59:43.673204+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "adservice": {
+          "timestamp": "2026-11-22T12:59:43.673204+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "redis-cart": {
+          "timestamp": "2026-11-22T12:59:43.673204+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        }
+      },
+      "baseline_service_metrics": {
+        "frontend": {
+          "timestamp": "2026-11-22T12:59:42.613354+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "cartservice": {
+          "timestamp": "2026-11-22T12:59:42.613354+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 50.67271789927344,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.0,
+          "memory_utilization": 0.0,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "checkoutservice": {
+          "timestamp": "2026-11-22T12:59:42.613354+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "recommendationservice": {
+          "timestamp": "2026-11-22T12:59:42.613354+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "paymentservice": {
+          "timestamp": "2026-11-22T12:59:42.613354+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "shippingservice": {
+          "timestamp": "2026-11-22T12:59:42.613354+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "emailservice": {
+          "timestamp": "2026-11-22T12:59:42.613354+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "currencyservice": {
+          "timestamp": "2026-11-22T12:59:42.613354+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "productcatalogservice": {
+          "timestamp": "2026-11-22T12:59:42.613354+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "adservice": {
+          "timestamp": "2026-11-22T12:59:42.613354+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "redis-cart": {
+          "timestamp": "2026-11-22T12:59:42.613354+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        }
+      },
+      "fault_reports": [
+        {
+          "message_id": "fault-1f12d793",
+          "timestamp": "2026-11-22T12:59:43.667560+00:00",
+          "fault_category": "pod_termination",
+          "target_service": "cartservice",
+          "target_namespace": "chaos-demo",
+          "parameters": {
+            "mode": "one",
+            "duration": "30s",
+            "action": "pod-kill"
+          },
+          "predicted_propagation": [
+            "frontend",
+            "checkoutservice"
+          ],
+          "expected_observable_impact": "Measure the effect of network_latency on paymentservice using live telemetry.",
+          "reasoning_trace": "",
+          "decision_source": "deterministic_fallback",
+          "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+          "provider": "fallback",
+          "model": null,
+          "llm_attempted": true,
+          "attempt_count": 1,
+          "retry_count": 0,
+          "structured_output_valid": null,
+          "llm_latency_seconds": 1.05,
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "blast_radius_fraction": 0.273
+        }
+      ],
+      "experiment_authorizations": [
+        {
+          "message_id": "auth-fault-1f12d793",
+          "timestamp": "2026-11-22T12:59:43.669031+00:00",
+          "related_fault_report_id": "fault-1f12d793",
+          "decision": "approved",
+          "max_allowed_blast_radius": 0.273,
+          "reason": "Within blast-radius budget and not flagged as high-risk.",
+          "requires_human_ack": false
+        }
+      ],
+      "diagnostic_requests": [
+        {
+          "message_id": "diag-8458d1f8",
+          "timestamp": "2026-11-22T12:59:44.085585+00:00",
+          "related_fault_message_id": "fault-1f12d793",
+          "anomalous_metrics": {
+            "error_rate": 0.3017739677234297,
+            "p99_latency_ms": 746.25,
+            "pod_restarts": 1.0
+          },
+          "affected_services": [
+            "cartservice"
+          ],
+          "investigation_context": {
+            "fault_category": "pod_termination",
+            "target_service": "cartservice",
+            "namespace": "chaos-demo",
+            "fault_injected": true,
+            "recovery_attempt": 1,
+            "previous_action": null,
+            "rag_grounded_recommendation": "Typed remediation applied",
+            "rag_confidence": 0.98,
+            "rag_citation": {
+              "doc_id": "mem-inc-harness-pod_termination-01-1793225659",
+              "source_id": "mem-inc-harness-pod_termination-01-1793225659",
+              "title": "Verified Live Incident Recovery: cartservice (pod_termination)",
+              "category": "incident_history",
+              "execution_mode": "live",
+              "validation_status": "VERIFIED_LIVE",
+              "is_simulated": false,
+              "verified": true,
+              "contextual_only": false,
+              "relevance_score": 8.0,
+              "evidence_snippet": "Past Incident [harness-pod_termination-01-1793225659] (LIVE CLUSTER):\nTarget Microservice: cartservice\nFault Injected: pod_termination\nExecution Mode: Live Kubernetes Cluster\nObserved Symptoms: Error rate drop, latency elevation verified in..."
+            }
+          },
+          "lookback_window_minutes": 5,
+          "severity": "critical"
+        }
+      ],
+      "healing_confirmations": [
+        {
+          "message_id": "heal-pod_termination-01",
+          "timestamp": "2026-11-22T12:59:44.375195+00:00",
+          "related_diagnostic_request_id": "diag-8458d1f8",
+          "remediation_category": "restart_based",
+          "action_taken": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+          "dry_run_validated": false,
+          "success": true,
+          "root_cause_summary": "simulated",
+          "reasoning_trace": "",
+          "secondary_effects_observed": []
+        }
+      ],
+      "validation_result": {
+        "is_steady": true,
+        "health_score": 100.0,
+        "error_rate": 0.0,
+        "p99_latency_ms": 46.081719416429124,
+        "health_score_healthy": true,
+        "error_rate_healthy": true,
+        "latency_healthy": true,
+        "health_score_threshold": 95.0,
+        "error_rate_threshold": 0.01,
+        "latency_p99_threshold_ms": 200.0,
+        "failed_criteria": [],
+        "status": "steady",
+        "verification_passed": true,
+        "metrics_available": true,
+        "freshness_seconds": null,
+        "sample_count": 0,
+        "related_services_checked": [],
+        "related_service_failures": [],
+        "related_service_metrics": {},
+        "decision_source": "deterministic_fallback",
+        "llm_interpretation": "Post-remediation telemetry confirms metrics have stabilized on cartservice.",
+        "recovery_quality": "COMPLETE",
+        "regression_risk": "LOW",
+        "operational_notes": [
+          "Latencies and error rates within acceptable SLO limits."
+        ],
+        "model": null,
+        "provider": "fallback",
+        "latency_seconds": 1.03,
+        "attempted": true,
+        "attempt_count": 1,
+        "retry_count": 0,
+        "structured_output_valid": null,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+        "fault_removal_verified": true,
+        "recovery_attempts": 1,
+        "max_recovery_attempts": 2
+      },
+      "health_status": "steady",
+      "target_service": "cartservice",
+      "terminated_reason": null,
+      "baseline_safety_gate": {
+        "allowed": true,
+        "reasons": []
+      },
+      "agent_results": {
+        "system_intelligence": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-01",
+          "run_id": "run-661a7433723d",
+          "agent": "System Intelligence Agent",
+          "phase": "system_intelligence",
+          "execution_mode": "simulated",
+          "status": "SUCCESS",
+          "summary": "Assessment: critical; 11 service metric snapshots available; degraded services: cartservice.",
+          "target": {
+            "service": "cartservice",
+            "namespace": "chaos-demo"
+          },
+          "observations": [
+            {
+              "source": "simulator",
+              "source_type": "metric_snapshot",
+              "observed_at": "2026-11-22T12:59:42.613354+00:00",
+              "target_service": "cartservice",
+              "valid": true,
+              "metrics": {
+                "timestamp": "2026-11-22T12:59:42.613354+00:00",
+                "p50_latency_ms": 0.0,
+                "p95_latency_ms": 0.0,
+                "p99_latency_ms": 50.67271789927344,
+                "success_rate": 1.0,
+                "error_rate": 0.0,
+                "cpu_utilization": 0.0,
+                "memory_utilization": 0.0,
+                "pod_restarts": 0,
+                "metrics_available": true,
+                "sample_count": 0,
+                "freshness_seconds": null,
+                "missing_signals": []
+              }
+            }
+          ],
+          "evidence": [
+            {
+              "source": "simulator",
+              "source_type": "metric_snapshot",
+              "observed_at": "2026-11-22T12:59:42.613354+00:00",
+              "target_service": "cartservice",
+              "valid": true,
+              "metrics": {
+                "timestamp": "2026-11-22T12:59:42.613354+00:00",
+                "p50_latency_ms": 0.0,
+                "p95_latency_ms": 0.0,
+                "p99_latency_ms": 50.67271789927344,
+                "success_rate": 1.0,
+                "error_rate": 0.0,
+                "cpu_utilization": 0.0,
+                "memory_utilization": 0.0,
+                "pod_restarts": 0,
+                "metrics_available": true,
+                "sample_count": 0,
+                "freshness_seconds": null,
+                "missing_signals": []
+              }
+            }
+          ],
+          "reasoning_summary": "Evaluated 11 services. Detected 1 service(s) exceeding absolute health threshold.",
+          "decision": {
+            "health_status": "critical",
+            "anomaly_detected": true
+          },
+          "actions": [],
+          "tool_calls": [],
+          "llm": {
+            "required": false,
+            "provider": null,
+            "model": null,
+            "status": "NOT_REQUIRED",
+            "attempted": false,
+            "attempt_count": 0,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": null,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": null
+          },
+          "confidence": {
+            "value": 0.95,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:42.613354+00:00",
+          "completed_at": "2026-11-22T12:59:43.673204+00:00",
+          "duration_ms": null
+        },
+        "incident_investigator": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-01",
+          "run_id": "run-661a7433723d",
+          "agent": "Incident Investigator Agent",
+          "phase": "incident_investigator",
+          "execution_mode": "simulated",
+          "status": "SUCCESS",
+          "summary": "Observed candidate: cartservice.",
+          "target": {
+            "service": "cartservice",
+            "namespace": "chaos-demo"
+          },
+          "observations": [
+            {
+              "service": "cartservice",
+              "error_rate": 0.3017739677234297,
+              "p99_latency_ms": 746.25,
+              "baseline_p99_latency_ms": 50.67271789927344,
+              "p99_latency_delta_ms": 695.5772821007265,
+              "reasons": [
+                "error rate above 5%",
+                "p99 latency above 400 ms"
+              ]
+            },
+            {
+              "symbol": "CartServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_0ddf0d6f/src/emailservice/demo_pb2_grpc.py",
+              "line": 24,
+              "source": "Code Intelligence symbol index"
+            },
+            {
+              "symbol": "CartServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_0ddf0d6f/src/recommendationservice/demo_pb2_grpc.py",
+              "line": 24,
+              "source": "Code Intelligence symbol index"
+            },
+            {
+              "symbol": "CartServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_40e98ba5/src/emailservice/demo_pb2_grpc.py",
+              "line": 24,
+              "source": "Code Intelligence symbol index"
+            },
+            {
+              "doc_id": "mem-inc-harness-pod_termination-01-1793216773",
+              "title": "Simulated Incident Recovery Exemplar: cartservice (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Incident [harness-pod_termination-01-1793216773] (SIMULATED):\nTarget Microservice: cartservice\nFault Injected: pod_termination\nExecution Mode: Si"
+            },
+            {
+              "doc_id": "mem-inc-harness-pod_termination-01-1793225659",
+              "title": "Verified Live Incident Recovery: cartservice (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Incident [harness-pod_termination-01-1793225659] (LIVE CLUSTER):\nTarget Microservice: cartservice\nFault Injected: pod_termination\nExecution Mode:"
+            }
+          ],
+          "evidence": [
+            {
+              "service": "cartservice",
+              "error_rate": 0.3017739677234297,
+              "p99_latency_ms": 746.25,
+              "baseline_p99_latency_ms": 50.67271789927344,
+              "p99_latency_delta_ms": 695.5772821007265,
+              "reasons": [
+                "error rate above 5%",
+                "p99 latency above 400 ms"
+              ]
+            },
+            {
+              "symbol": "CartServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_0ddf0d6f/src/emailservice/demo_pb2_grpc.py",
+              "line": 24,
+              "source": "Code Intelligence symbol index"
+            },
+            {
+              "symbol": "CartServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_0ddf0d6f/src/recommendationservice/demo_pb2_grpc.py",
+              "line": 24,
+              "source": "Code Intelligence symbol index"
+            },
+            {
+              "symbol": "CartServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_40e98ba5/src/emailservice/demo_pb2_grpc.py",
+              "line": 24,
+              "source": "Code Intelligence symbol index"
+            },
+            {
+              "doc_id": "mem-inc-harness-pod_termination-01-1793216773",
+              "title": "Simulated Incident Recovery Exemplar: cartservice (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Incident [harness-pod_termination-01-1793216773] (SIMULATED):\nTarget Microservice: cartservice\nFault Injected: pod_termination\nExecution Mode: Si"
+            },
+            {
+              "doc_id": "mem-inc-harness-pod_termination-01-1793225659",
+              "title": "Verified Live Incident Recovery: cartservice (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Incident [harness-pod_termination-01-1793225659] (LIVE CLUSTER):\nTarget Microservice: cartservice\nFault Injected: pod_termination\nExecution Mode:"
+            }
+          ],
+          "reasoning_summary": "Telemetry breaches isolated on cartservice.",
+          "decision": {
+            "root_cause_service": "cartservice",
+            "within_safety_budget": true,
+            "topology_impact": 0.273,
+            "observed_anomaly_footprint": 0.091
+          },
+          "actions": [],
+          "tool_calls": [],
+          "llm": {
+            "required": true,
+            "provider": "fallback",
+            "model": null,
+            "status": "DETERMINISTIC_FALLBACK_AFTER_LLM_FAILURE",
+            "attempted": true,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": 0.41,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
+          },
+          "confidence": {
+            "value": 0.85,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:42.616130+00:00",
+          "completed_at": "2026-11-22T12:59:44.083085+00:00",
+          "duration_ms": null
+        },
+        "experiment_planner": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-01",
+          "run_id": "run-661a7433723d",
+          "agent": "Experiment Planner Agent",
+          "phase": "experiment_planner",
+          "execution_mode": "simulated",
+          "status": "SUCCESS",
+          "summary": "Proposed pod_termination for cartservice with recorded parameters.",
+          "target": {
+            "service": "cartservice",
+            "namespace": "chaos-demo"
+          },
+          "observations": [
+            {
+              "source": "graph_state",
+              "fault_category": "pod_termination",
+              "target_service": "cartservice",
+              "parameters": {
+                "mode": "one",
+                "duration": "30s",
+                "action": "pod-kill"
+              }
+            }
+          ],
+          "evidence": [
+            {
+              "source": "safety_gate",
+              "decision": "approved",
+              "reason": "Within blast-radius budget and not flagged as high-risk."
+            }
+          ],
+          "reasoning_summary": null,
+          "decision": {
+            "decision": "approved",
+            "reason": "Within blast-radius budget and not flagged as high-risk.",
+            "proposed_fault": {
+              "message_id": "fault-1f12d793",
+              "timestamp": "2026-11-22T12:59:43.667560+00:00",
+              "fault_category": "pod_termination",
+              "target_service": "cartservice",
+              "target_namespace": "chaos-demo",
+              "parameters": {
+                "mode": "one",
+                "duration": "30s",
+                "action": "pod-kill"
+              },
+              "predicted_propagation": [
+                "frontend",
+                "checkoutservice"
+              ],
+              "expected_observable_impact": "Measure the effect of network_latency on paymentservice using live telemetry.",
+              "reasoning_trace": "",
+              "decision_source": "deterministic_fallback",
+              "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+              "provider": "fallback",
+              "model": null,
+              "llm_attempted": true,
+              "attempt_count": 1,
+              "retry_count": 0,
+              "structured_output_valid": null,
+              "llm_latency_seconds": 1.05,
+              "prompt_tokens": null,
+              "completion_tokens": null,
+              "blast_radius_fraction": 0.273
+            }
+          },
+          "actions": [
+            {
+              "type": "fault_plan",
+              "proposed": {
+                "message_id": "fault-1f12d793",
+                "timestamp": "2026-11-22T12:59:43.667560+00:00",
+                "fault_category": "pod_termination",
+                "target_service": "cartservice",
+                "target_namespace": "chaos-demo",
+                "parameters": {
+                  "mode": "one",
+                  "duration": "30s",
+                  "action": "pod-kill"
+                },
+                "predicted_propagation": [
+                  "frontend",
+                  "checkoutservice"
+                ],
+                "expected_observable_impact": "Measure the effect of network_latency on paymentservice using live telemetry.",
+                "reasoning_trace": "",
+                "decision_source": "deterministic_fallback",
+                "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+                "provider": "fallback",
+                "model": null,
+                "llm_attempted": true,
+                "attempt_count": 1,
+                "retry_count": 0,
+                "structured_output_valid": null,
+                "llm_latency_seconds": 1.05,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "blast_radius_fraction": 0.273
+              },
+              "authorized": "approved"
+            }
+          ],
+          "tool_calls": [
+            {
+              "operation": "fault_injector",
+              "target_service": "cartservice",
+              "fault_category": "pod_termination",
+              "resource_created": false,
+              "activation_verified": true,
+              "activation_evidence": "simulated fault applied",
+              "resource_kind": null,
+              "resource_name": null,
+              "receipt": null
+            }
+          ],
+          "llm": {
+            "required": true,
+            "provider": "fallback",
+            "model": null,
+            "status": "DETERMINISTIC_FALLBACK_AFTER_LLM_FAILURE",
+            "attempted": true,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": 1.05,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
+          },
+          "confidence": {
+            "value": null,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:43.669031+00:00",
+          "completed_at": "2026-11-22T12:59:43.669031+00:00",
+          "duration_ms": null
+        },
+        "recovery": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-01",
+          "run_id": "run-661a7433723d",
+          "agent": "Recovery Agent",
+          "phase": "recovery",
+          "execution_mode": "simulated",
+          "status": "SUCCESS",
+          "summary": "Executor reported: SIMULATOR: FaultSimulator.remediate(restart_based) returned True.",
+          "target": {
+            "service": "cartservice",
+            "namespace": "chaos-demo"
+          },
+          "observations": [],
+          "evidence": [],
+          "reasoning_summary": null,
+          "decision": {
+            "success": true,
+            "proposed_action": "kubectl rollout restart deployment/cartservice -n chaos-demo",
+            "executor_action": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+            "executor_success": true
+          },
+          "actions": [
+            {
+              "type": "executed_action",
+              "action": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+              "category": "restart_based"
+            }
+          ],
+          "tool_calls": [
+            {
+              "operation": "typed_recovery_executor",
+              "result": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+              "effects": []
+            }
+          ],
+          "llm": {
+            "required": true,
+            "provider": "fallback",
+            "model": null,
+            "status": "DETERMINISTIC_FALLBACK_AFTER_LLM_FAILURE",
+            "attempted": true,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": 0.28,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
+          },
+          "confidence": {
+            "value": null,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:44.375195+00:00",
+          "completed_at": "2026-11-22T12:59:44.375195+00:00",
+          "duration_ms": null
+        },
+        "validation": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-01",
+          "run_id": "run-661a7433723d",
+          "agent": "Validation Agent",
+          "phase": "validation",
+          "execution_mode": "simulated",
+          "status": "SUCCESS",
+          "summary": "Independent recovery checks passed.",
+          "target": {
+            "service": "cartservice",
+            "namespace": "chaos-demo"
+          },
+          "observations": [],
+          "evidence": [
+            {
+              "source": "simulator",
+              "metrics": {
+                "timestamp": "2026-11-22T12:59:44.376695+00:00",
+                "p50_latency_ms": 0.0,
+                "p95_latency_ms": 0.0,
+                "p99_latency_ms": 46.081719416429124,
+                "success_rate": 1.0,
+                "error_rate": 0.0,
+                "cpu_utilization": 0.0,
+                "memory_utilization": 0.0,
+                "pod_restarts": 0,
+                "metrics_available": true,
+                "sample_count": 0,
+                "freshness_seconds": null,
+                "missing_signals": []
+              },
+              "valid": true
+            }
+          ],
+          "reasoning_summary": null,
+          "decision": {
+            "verification_passed": true,
+            "failed_criteria": []
+          },
+          "actions": [],
+          "tool_calls": [],
+          "llm": {
+            "required": true,
+            "provider": "fallback",
+            "model": null,
+            "status": "DETERMINISTIC_FALLBACK_AFTER_LLM_FAILURE",
+            "attempted": true,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": 1.03,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
+          },
+          "confidence": {
+            "value": null,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:45.405651+00:00",
+          "completed_at": "2026-11-22T12:59:45.405651+00:00",
+          "duration_ms": null
+        }
+      },
+      "experiment_id": "pod_termination-01",
+      "run_id": "run-661a7433723d",
+      "fault_cleanup": {}
+    },
+    "execution_error": null,
     "repetition": 1,
-    "timestamp": "2026-08-31T13:55:42.642507+00:00"
+    "timestamp": "2026-11-22T12:59:45.409887+00:00",
+    "run_id": "run-661a7433723d",
+    "fault_resource_created": false,
+    "fault_activation_verified": true
   },
   {
     "scenario_id": "pod_termination-01",
     "arm": "rule_based",
     "fault_category": "pod_termination",
-    "ttr_seconds": 12.1,
+    "ttr_seconds": 651.2743134131738,
     "recovered": true,
     "vulnerability_detected": false,
-    "is_simulated": false,
-    "notes": "live rule-based: inject + fixed delay + pod restart + poll",
+    "is_simulated": true,
+    "notes": "illustrative only -- replace with real Chaos Mesh timing",
     "api_cost_usd": null,
     "cycles_used": null,
-    "wall_clock_seconds": 12.1,
+    "wall_clock_seconds": null,
+    "trace_data": {},
+    "execution_error": null,
     "repetition": 1,
-    "timestamp": "2026-08-31T13:55:54.895034+00:00"
+    "timestamp": "2026-11-22T12:59:45.450935+00:00",
+    "run_id": null,
+    "fault_resource_created": null,
+    "fault_activation_verified": null
   },
   {
     "scenario_id": "pod_termination-02",
     "arm": "proposed",
     "fault_category": "pod_termination",
-    "ttr_seconds": 88.56,
+    "ttr_seconds": 15,
     "recovered": true,
     "vulnerability_detected": true,
-    "is_simulated": false,
-    "notes": "",
-    "api_cost_usd": 0.012,
-    "cycles_used": 5,
-    "wall_clock_seconds": 88.56,
+    "is_simulated": true,
+    "notes": "simulated wall-clock 2.19s",
+    "api_cost_usd": null,
+    "cycles_used": 2,
+    "wall_clock_seconds": 2.19,
+    "trace_data": {
+      "experiment_log": [
+        {
+          "cycle": 1,
+          "phase": "system_intelligence",
+          "timestamp": "2026-11-22T12:59:48.744499+00:00",
+          "detail": {
+            "overall_status": "steady",
+            "health_status": "steady",
+            "degraded_services": [],
+            "metrics": {
+              "timestamp": "2026-11-22T12:59:48.743719+00:00",
+              "p50_latency_ms": 0.0,
+              "p95_latency_ms": 0.0,
+              "p99_latency_ms": 53.71559933918106,
+              "success_rate": 1.0,
+              "error_rate": 0.0,
+              "cpu_utilization": 0.0,
+              "memory_utilization": 0.0,
+              "pod_restarts": 0,
+              "metrics_available": true,
+              "sample_count": 0,
+              "freshness_seconds": null,
+              "missing_signals": []
+            }
+          }
+        },
+        {
+          "cycle": 1,
+          "phase": "incident_investigator",
+          "timestamp": "2026-11-22T12:59:48.745109+00:00",
+          "detail": {
+            "root_cause_service": null,
+            "blast_radius": 0.0
+          }
+        },
+        {
+          "cycle": 1,
+          "phase": "experiment_planner",
+          "timestamp": "2026-11-22T12:59:49.596304+00:00",
+          "detail": {
+            "target_service": "checkoutservice",
+            "decision": "approved",
+            "fault_category": "pod_termination",
+            "blast_radius_fraction": 0.182,
+            "affected_services": [
+              "frontend",
+              "checkoutservice"
+            ],
+            "dependency_service_count": 11,
+            "authorization_reason": "Within blast-radius budget and not flagged as high-risk.",
+            "decision_source": "deterministic_fallback",
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
+          }
+        },
+        {
+          "cycle": 1,
+          "phase": "fault_injector",
+          "timestamp": "2026-11-22T12:59:49.597984+00:00",
+          "detail": {
+            "target_service": "checkoutservice",
+            "fault_category": "pod_termination",
+            "resource_created": false,
+            "activation_verified": true,
+            "activation_evidence": "simulated fault applied",
+            "resource_kind": null,
+            "resource_name": null,
+            "receipt": null
+          }
+        },
+        {
+          "cycle": 2,
+          "phase": "system_intelligence",
+          "timestamp": "2026-11-22T12:59:49.599749+00:00",
+          "detail": {
+            "overall_status": "critical",
+            "health_status": "critical",
+            "degraded_services": [
+              {
+                "service": "checkoutservice",
+                "status": "critical",
+                "error_rate": 0.30814663157646294,
+                "p99_latency_ms": 746.25,
+                "health_score": 0.0
+              }
+            ],
+            "metrics": {
+              "timestamp": "2026-11-22T12:59:49.599129+00:00",
+              "p50_latency_ms": 0.0,
+              "p95_latency_ms": 0.0,
+              "p99_latency_ms": 746.25,
+              "success_rate": 1.0,
+              "error_rate": 0.30814663157646294,
+              "cpu_utilization": 0.5,
+              "memory_utilization": 0.0,
+              "pod_restarts": 1,
+              "metrics_available": true,
+              "sample_count": 0,
+              "freshness_seconds": null,
+              "missing_signals": []
+            }
+          }
+        },
+        {
+          "cycle": 2,
+          "phase": "incident_investigator",
+          "timestamp": "2026-11-22T12:59:50.032514+00:00",
+          "detail": {
+            "root_cause_service": "checkoutservice",
+            "blast_radius": 0.091
+          }
+        },
+        {
+          "cycle": 2,
+          "phase": "recovery",
+          "timestamp": "2026-11-22T12:59:50.646248+00:00",
+          "detail": {
+            "category": "restart_based",
+            "success": true,
+            "proposed_category": "restart_based",
+            "proposed_action": "kubectl rollout restart deployment/frontend -n chaos-demo",
+            "authorization_decision": "APPROVED",
+            "authorized_category": "restart_based",
+            "executor_operation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+            "executor_success": true,
+            "decision_source": "deterministic_fallback",
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+            "provider": "fallback",
+            "model": null,
+            "latency_seconds": 0.61,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "attempted": true,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "structured_output_valid": null
+          }
+        },
+        {
+          "cycle": 2,
+          "phase": "fault_cleanup",
+          "timestamp": "2026-11-22T12:59:50.646248+00:00",
+          "detail": {
+            "attempted": null,
+            "verified": null,
+            "resource_removed": null
+          }
+        },
+        {
+          "cycle": 2,
+          "phase": "validation",
+          "timestamp": "2026-11-22T12:59:50.927972+00:00",
+          "detail": {
+            "verification_passed": true,
+            "status": "steady",
+            "health_score": 100.0,
+            "recovery_attempts": 1,
+            "fault_removal_verified": true,
+            "related_services_checked": [],
+            "failed_criteria": []
+          }
+        }
+      ],
+      "incident_analysis": {
+        "system_intelligence": {
+          "overall_status": "critical",
+          "composite_health_status": "critical",
+          "monitored_services_count": 11,
+          "metrics_available_count": 11,
+          "unavailable_services": [],
+          "degraded_services": [
+            {
+              "service": "checkoutservice",
+              "status": "critical",
+              "error_rate": 0.30814663157646294,
+              "p99_latency_ms": 746.25,
+              "health_score": 0.0
+            }
+          ],
+          "absolute_violations": [
+            {
+              "service": "checkoutservice",
+              "status": "critical",
+              "error_rate": 0.30814663157646294,
+              "p99_latency_ms": 746.25,
+              "health_score": 0.0
+            }
+          ],
+          "baseline_relative_anomalies": [
+            {
+              "service": "checkoutservice",
+              "metric": "p99_latency_ms",
+              "baseline": 53.7,
+              "current": 746.2,
+              "delta_ms": 692.5,
+              "factor": 13.9,
+              "reason": "p99 latency increased 692.5 ms (13.9x baseline 53.7 ms)"
+            },
+            {
+              "service": "checkoutservice",
+              "metric": "error_rate",
+              "baseline": 0.0,
+              "current": 0.3081,
+              "delta": 0.3081,
+              "reason": "error rate increased by 30.81%"
+            }
+          ],
+          "anomaly_detected": true,
+          "confidence": 0.95,
+          "supporting_evidence": [
+            "checkoutservice crossed absolute health threshold (status=critical, p99=746.2ms, errors=30.81%)",
+            "checkoutservice baseline-relative anomaly: p99 latency increased 692.5 ms (13.9x baseline 53.7 ms)",
+            "checkoutservice baseline-relative anomaly: error rate increased by 30.81%"
+          ],
+          "uncertainty_factors": [],
+          "affected_services": [
+            "checkoutservice"
+          ],
+          "missing_evidence": [],
+          "reasoning_summary": "Evaluated 11 services. Detected 1 service(s) exceeding absolute health threshold.",
+          "decision_source": "deterministic"
+        },
+        "incident_investigator": {
+          "root_cause_service": "checkoutservice",
+          "blast_radius_fraction": 0.091,
+          "blast_radius_numerator": 1,
+          "blast_radius_denominator": 11,
+          "within_safety_budget": true,
+          "affected_services": [
+            "frontend",
+            "checkoutservice"
+          ],
+          "topology_affected_services": [
+            "frontend",
+            "checkoutservice"
+          ],
+          "topology_blast_radius_fraction": 0.182,
+          "topology_numerator": 2,
+          "anomaly_details": [
+            {
+              "service": "checkoutservice",
+              "error_rate": 0.30814663157646294,
+              "p99_latency_ms": 746.25,
+              "baseline_p99_latency_ms": 53.71559933918106,
+              "p99_latency_delta_ms": 692.534400660819,
+              "reasons": [
+                "error rate above 5%",
+                "p99 latency above 400 ms"
+              ]
+            }
+          ],
+          "code_intelligence_evidence": [
+            {
+              "symbol": "CheckoutServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_0ddf0d6f/src/emailservice/demo_pb2_grpc.py",
+              "line": 691,
+              "source": "Code Intelligence symbol index"
+            },
+            {
+              "symbol": "CheckoutServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_0ddf0d6f/src/recommendationservice/demo_pb2_grpc.py",
+              "line": 691,
+              "source": "Code Intelligence symbol index"
+            },
+            {
+              "symbol": "CheckoutServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_40e98ba5/src/emailservice/demo_pb2_grpc.py",
+              "line": 691,
+              "source": "Code Intelligence symbol index"
+            }
+          ],
+          "telemetry_anomaly_count": 1,
+          "telemetry_anomaly_services": [
+            "checkoutservice"
+          ],
+          "telemetry_anomaly_fraction": 0.091,
+          "observed_service_count": 11,
+          "unavailable_services": [],
+          "dependency_service_count": 11,
+          "safety_budget_fraction": 0.3,
+          "evidence": "Telemetry breaches isolated on checkoutservice.",
+          "confidence_score": 0.85,
+          "uncertainty_factors": [],
+          "hypotheses": [
+            {
+              "candidate_service": "checkoutservice",
+              "likelihood": "HIGH",
+              "confidence_score": 0.85,
+              "supporting_evidence": "Telemetry metric breaches observed on checkoutservice.",
+              "contradicting_evidence": "No conflicting telemetry from upstream dependencies.",
+              "causal_mechanism": "Direct degradation on checkoutservice propagating downstream."
+            }
+          ],
+          "decision_source": "deterministic_fallback",
+          "rag_citations": [
+            {
+              "doc_id": "mem-inc-exp-950c4ae2",
+              "title": "Verified Incident Recovery: frontend (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Verified Incident [exp-950c4ae2]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency eleva"
+            },
+            {
+              "doc_id": "mem-inc-exp-8ce710ed",
+              "title": "Verified Incident Recovery: frontend (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Verified Incident [exp-8ce710ed]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency eleva"
+            }
+          ],
+          "likely_causal_path": [
+            "checkoutservice"
+          ],
+          "model": null,
+          "provider": "fallback",
+          "latency_seconds": 0.44,
+          "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      },
+      "current_metrics": {
+        "timestamp": "2026-11-22T12:59:50.647554+00:00",
+        "p50_latency_ms": 0.0,
+        "p95_latency_ms": 0.0,
+        "p99_latency_ms": 50.45639043055688,
+        "success_rate": 1.0,
+        "error_rate": 0.0,
+        "cpu_utilization": 0.0,
+        "memory_utilization": 0.0,
+        "pod_restarts": 0,
+        "metrics_available": true,
+        "sample_count": 0,
+        "freshness_seconds": null,
+        "missing_signals": []
+      },
+      "service_metrics": {
+        "frontend": {
+          "timestamp": "2026-11-22T12:59:49.599129+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "cartservice": {
+          "timestamp": "2026-11-22T12:59:49.599129+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "checkoutservice": {
+          "timestamp": "2026-11-22T12:59:49.599129+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 746.25,
+          "success_rate": 1.0,
+          "error_rate": 0.30814663157646294,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.0,
+          "pod_restarts": 1,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "recommendationservice": {
+          "timestamp": "2026-11-22T12:59:49.599129+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "paymentservice": {
+          "timestamp": "2026-11-22T12:59:49.599129+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "shippingservice": {
+          "timestamp": "2026-11-22T12:59:49.599129+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "emailservice": {
+          "timestamp": "2026-11-22T12:59:49.599129+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "currencyservice": {
+          "timestamp": "2026-11-22T12:59:49.599129+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "productcatalogservice": {
+          "timestamp": "2026-11-22T12:59:49.599129+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "adservice": {
+          "timestamp": "2026-11-22T12:59:49.599129+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "redis-cart": {
+          "timestamp": "2026-11-22T12:59:49.599129+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        }
+      },
+      "baseline_service_metrics": {
+        "frontend": {
+          "timestamp": "2026-11-22T12:59:48.743719+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "cartservice": {
+          "timestamp": "2026-11-22T12:59:48.743719+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "checkoutservice": {
+          "timestamp": "2026-11-22T12:59:48.743719+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 53.71559933918106,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.0,
+          "memory_utilization": 0.0,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "recommendationservice": {
+          "timestamp": "2026-11-22T12:59:48.743719+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "paymentservice": {
+          "timestamp": "2026-11-22T12:59:48.743719+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "shippingservice": {
+          "timestamp": "2026-11-22T12:59:48.743719+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "emailservice": {
+          "timestamp": "2026-11-22T12:59:48.743719+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "currencyservice": {
+          "timestamp": "2026-11-22T12:59:48.743719+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "productcatalogservice": {
+          "timestamp": "2026-11-22T12:59:48.743719+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "adservice": {
+          "timestamp": "2026-11-22T12:59:48.743719+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "redis-cart": {
+          "timestamp": "2026-11-22T12:59:48.743719+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        }
+      },
+      "fault_reports": [
+        {
+          "message_id": "fault-71284153",
+          "timestamp": "2026-11-22T12:59:49.596304+00:00",
+          "fault_category": "pod_termination",
+          "target_service": "checkoutservice",
+          "target_namespace": "chaos-demo",
+          "parameters": {
+            "mode": "one",
+            "duration": "30s",
+            "action": "pod-kill"
+          },
+          "predicted_propagation": [
+            "frontend"
+          ],
+          "expected_observable_impact": "Measure the effect of network_latency on paymentservice using live telemetry.",
+          "reasoning_trace": "",
+          "decision_source": "deterministic_fallback",
+          "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+          "provider": "fallback",
+          "model": null,
+          "llm_attempted": true,
+          "attempt_count": 1,
+          "retry_count": 0,
+          "structured_output_valid": null,
+          "llm_latency_seconds": 0.86,
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "blast_radius_fraction": 0.182
+        }
+      ],
+      "experiment_authorizations": [
+        {
+          "message_id": "auth-fault-71284153",
+          "timestamp": "2026-11-22T12:59:49.596304+00:00",
+          "related_fault_report_id": "fault-71284153",
+          "decision": "approved",
+          "max_allowed_blast_radius": 0.182,
+          "reason": "Within blast-radius budget and not flagged as high-risk.",
+          "requires_human_ack": false
+        }
+      ],
+      "diagnostic_requests": [
+        {
+          "message_id": "diag-a0dc84cd",
+          "timestamp": "2026-11-22T12:59:50.034766+00:00",
+          "related_fault_message_id": "fault-71284153",
+          "anomalous_metrics": {
+            "error_rate": 0.30814663157646294,
+            "p99_latency_ms": 746.25,
+            "pod_restarts": 1.0
+          },
+          "affected_services": [
+            "checkoutservice"
+          ],
+          "investigation_context": {
+            "fault_category": "pod_termination",
+            "target_service": "checkoutservice",
+            "namespace": "chaos-demo",
+            "fault_injected": true,
+            "recovery_attempt": 1,
+            "previous_action": null,
+            "rag_grounded_recommendation": "Restarted degraded pods for frontend",
+            "rag_confidence": 0.98,
+            "rag_citation": {
+              "doc_id": "mem-inc-exp-950c4ae2",
+              "source_id": "mem-inc-exp-950c4ae2",
+              "title": "Verified Incident Recovery: frontend (pod_termination)",
+              "category": "incident_history",
+              "execution_mode": "live",
+              "validation_status": "VERIFIED_LIVE",
+              "is_simulated": false,
+              "verified": true,
+              "contextual_only": false,
+              "relevance_score": 5.0,
+              "evidence_snippet": "Past Verified Incident [exp-950c4ae2]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency elevation.\nApplied Recovery Action: Restarted degraded pods for frontend\nEmpirical Time to Reco..."
+            }
+          },
+          "lookback_window_minutes": 5,
+          "severity": "critical"
+        }
+      ],
+      "healing_confirmations": [
+        {
+          "message_id": "heal-pod_termination-02",
+          "timestamp": "2026-11-22T12:59:50.646248+00:00",
+          "related_diagnostic_request_id": "diag-a0dc84cd",
+          "remediation_category": "restart_based",
+          "action_taken": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+          "dry_run_validated": false,
+          "success": true,
+          "root_cause_summary": "simulated",
+          "reasoning_trace": "",
+          "secondary_effects_observed": []
+        }
+      ],
+      "validation_result": {
+        "is_steady": true,
+        "health_score": 100.0,
+        "error_rate": 0.0,
+        "p99_latency_ms": 50.45639043055688,
+        "health_score_healthy": true,
+        "error_rate_healthy": true,
+        "latency_healthy": true,
+        "health_score_threshold": 95.0,
+        "error_rate_threshold": 0.01,
+        "latency_p99_threshold_ms": 200.0,
+        "failed_criteria": [],
+        "status": "steady",
+        "verification_passed": true,
+        "metrics_available": true,
+        "freshness_seconds": null,
+        "sample_count": 0,
+        "related_services_checked": [],
+        "related_service_failures": [],
+        "related_service_metrics": {},
+        "decision_source": "deterministic_fallback",
+        "llm_interpretation": "Post-remediation telemetry confirms metrics have stabilized on cartservice.",
+        "recovery_quality": "COMPLETE",
+        "regression_risk": "LOW",
+        "operational_notes": [
+          "Latencies and error rates within acceptable SLO limits."
+        ],
+        "model": null,
+        "provider": "fallback",
+        "latency_seconds": 0.28,
+        "attempted": true,
+        "attempt_count": 1,
+        "retry_count": 0,
+        "structured_output_valid": null,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+        "fault_removal_verified": true,
+        "recovery_attempts": 1,
+        "max_recovery_attempts": 2
+      },
+      "health_status": "steady",
+      "target_service": "checkoutservice",
+      "terminated_reason": null,
+      "baseline_safety_gate": {
+        "allowed": true,
+        "reasons": []
+      },
+      "agent_results": {
+        "system_intelligence": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-02",
+          "run_id": "run-219eda4f330e",
+          "agent": "System Intelligence Agent",
+          "phase": "system_intelligence",
+          "execution_mode": "simulated",
+          "status": "SUCCESS",
+          "summary": "Assessment: critical; 11 service metric snapshots available; degraded services: checkoutservice.",
+          "target": {
+            "service": "checkoutservice",
+            "namespace": "chaos-demo"
+          },
+          "observations": [
+            {
+              "source": "simulator",
+              "source_type": "metric_snapshot",
+              "observed_at": "2026-11-22T12:59:48.743719+00:00",
+              "target_service": "checkoutservice",
+              "valid": true,
+              "metrics": {
+                "timestamp": "2026-11-22T12:59:48.743719+00:00",
+                "p50_latency_ms": 0.0,
+                "p95_latency_ms": 0.0,
+                "p99_latency_ms": 53.71559933918106,
+                "success_rate": 1.0,
+                "error_rate": 0.0,
+                "cpu_utilization": 0.0,
+                "memory_utilization": 0.0,
+                "pod_restarts": 0,
+                "metrics_available": true,
+                "sample_count": 0,
+                "freshness_seconds": null,
+                "missing_signals": []
+              }
+            }
+          ],
+          "evidence": [
+            {
+              "source": "simulator",
+              "source_type": "metric_snapshot",
+              "observed_at": "2026-11-22T12:59:48.743719+00:00",
+              "target_service": "checkoutservice",
+              "valid": true,
+              "metrics": {
+                "timestamp": "2026-11-22T12:59:48.743719+00:00",
+                "p50_latency_ms": 0.0,
+                "p95_latency_ms": 0.0,
+                "p99_latency_ms": 53.71559933918106,
+                "success_rate": 1.0,
+                "error_rate": 0.0,
+                "cpu_utilization": 0.0,
+                "memory_utilization": 0.0,
+                "pod_restarts": 0,
+                "metrics_available": true,
+                "sample_count": 0,
+                "freshness_seconds": null,
+                "missing_signals": []
+              }
+            }
+          ],
+          "reasoning_summary": "Evaluated 11 services. Detected 1 service(s) exceeding absolute health threshold.",
+          "decision": {
+            "health_status": "critical",
+            "anomaly_detected": true
+          },
+          "actions": [],
+          "tool_calls": [],
+          "llm": {
+            "required": false,
+            "provider": null,
+            "model": null,
+            "status": "NOT_REQUIRED",
+            "attempted": false,
+            "attempt_count": 0,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": null,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": null
+          },
+          "confidence": {
+            "value": 0.95,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:48.744499+00:00",
+          "completed_at": "2026-11-22T12:59:49.599749+00:00",
+          "duration_ms": null
+        },
+        "incident_investigator": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-02",
+          "run_id": "run-219eda4f330e",
+          "agent": "Incident Investigator Agent",
+          "phase": "incident_investigator",
+          "execution_mode": "simulated",
+          "status": "SUCCESS",
+          "summary": "Observed candidate: checkoutservice.",
+          "target": {
+            "service": "checkoutservice",
+            "namespace": "chaos-demo"
+          },
+          "observations": [
+            {
+              "service": "checkoutservice",
+              "error_rate": 0.30814663157646294,
+              "p99_latency_ms": 746.25,
+              "baseline_p99_latency_ms": 53.71559933918106,
+              "p99_latency_delta_ms": 692.534400660819,
+              "reasons": [
+                "error rate above 5%",
+                "p99 latency above 400 ms"
+              ]
+            },
+            {
+              "symbol": "CheckoutServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_0ddf0d6f/src/emailservice/demo_pb2_grpc.py",
+              "line": 691,
+              "source": "Code Intelligence symbol index"
+            },
+            {
+              "symbol": "CheckoutServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_0ddf0d6f/src/recommendationservice/demo_pb2_grpc.py",
+              "line": 691,
+              "source": "Code Intelligence symbol index"
+            },
+            {
+              "symbol": "CheckoutServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_40e98ba5/src/emailservice/demo_pb2_grpc.py",
+              "line": 691,
+              "source": "Code Intelligence symbol index"
+            },
+            {
+              "doc_id": "mem-inc-exp-950c4ae2",
+              "title": "Verified Incident Recovery: frontend (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Verified Incident [exp-950c4ae2]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency eleva"
+            },
+            {
+              "doc_id": "mem-inc-exp-8ce710ed",
+              "title": "Verified Incident Recovery: frontend (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Verified Incident [exp-8ce710ed]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency eleva"
+            }
+          ],
+          "evidence": [
+            {
+              "service": "checkoutservice",
+              "error_rate": 0.30814663157646294,
+              "p99_latency_ms": 746.25,
+              "baseline_p99_latency_ms": 53.71559933918106,
+              "p99_latency_delta_ms": 692.534400660819,
+              "reasons": [
+                "error rate above 5%",
+                "p99 latency above 400 ms"
+              ]
+            },
+            {
+              "symbol": "CheckoutServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_0ddf0d6f/src/emailservice/demo_pb2_grpc.py",
+              "line": 691,
+              "source": "Code Intelligence symbol index"
+            },
+            {
+              "symbol": "CheckoutServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_0ddf0d6f/src/recommendationservice/demo_pb2_grpc.py",
+              "line": 691,
+              "source": "Code Intelligence symbol index"
+            },
+            {
+              "symbol": "CheckoutServiceStub",
+              "file": "results/workspaces/ws_GoogleCloudPlatform_microservices-demo_40e98ba5/src/emailservice/demo_pb2_grpc.py",
+              "line": 691,
+              "source": "Code Intelligence symbol index"
+            },
+            {
+              "doc_id": "mem-inc-exp-950c4ae2",
+              "title": "Verified Incident Recovery: frontend (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Verified Incident [exp-950c4ae2]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency eleva"
+            },
+            {
+              "doc_id": "mem-inc-exp-8ce710ed",
+              "title": "Verified Incident Recovery: frontend (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Verified Incident [exp-8ce710ed]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency eleva"
+            }
+          ],
+          "reasoning_summary": "Telemetry breaches isolated on checkoutservice.",
+          "decision": {
+            "root_cause_service": "checkoutservice",
+            "within_safety_budget": true,
+            "topology_impact": 0.182,
+            "observed_anomaly_footprint": 0.091
+          },
+          "actions": [],
+          "tool_calls": [],
+          "llm": {
+            "required": true,
+            "provider": "fallback",
+            "model": null,
+            "status": "DETERMINISTIC_FALLBACK_AFTER_LLM_FAILURE",
+            "attempted": true,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": 0.44,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
+          },
+          "confidence": {
+            "value": 0.85,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:48.745109+00:00",
+          "completed_at": "2026-11-22T12:59:50.032514+00:00",
+          "duration_ms": null
+        },
+        "experiment_planner": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-02",
+          "run_id": "run-219eda4f330e",
+          "agent": "Experiment Planner Agent",
+          "phase": "experiment_planner",
+          "execution_mode": "simulated",
+          "status": "SUCCESS",
+          "summary": "Proposed pod_termination for checkoutservice with recorded parameters.",
+          "target": {
+            "service": "checkoutservice",
+            "namespace": "chaos-demo"
+          },
+          "observations": [
+            {
+              "source": "graph_state",
+              "fault_category": "pod_termination",
+              "target_service": "checkoutservice",
+              "parameters": {
+                "mode": "one",
+                "duration": "30s",
+                "action": "pod-kill"
+              }
+            }
+          ],
+          "evidence": [
+            {
+              "source": "safety_gate",
+              "decision": "approved",
+              "reason": "Within blast-radius budget and not flagged as high-risk."
+            }
+          ],
+          "reasoning_summary": null,
+          "decision": {
+            "decision": "approved",
+            "reason": "Within blast-radius budget and not flagged as high-risk.",
+            "proposed_fault": {
+              "message_id": "fault-71284153",
+              "timestamp": "2026-11-22T12:59:49.596304+00:00",
+              "fault_category": "pod_termination",
+              "target_service": "checkoutservice",
+              "target_namespace": "chaos-demo",
+              "parameters": {
+                "mode": "one",
+                "duration": "30s",
+                "action": "pod-kill"
+              },
+              "predicted_propagation": [
+                "frontend"
+              ],
+              "expected_observable_impact": "Measure the effect of network_latency on paymentservice using live telemetry.",
+              "reasoning_trace": "",
+              "decision_source": "deterministic_fallback",
+              "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+              "provider": "fallback",
+              "model": null,
+              "llm_attempted": true,
+              "attempt_count": 1,
+              "retry_count": 0,
+              "structured_output_valid": null,
+              "llm_latency_seconds": 0.86,
+              "prompt_tokens": null,
+              "completion_tokens": null,
+              "blast_radius_fraction": 0.182
+            }
+          },
+          "actions": [
+            {
+              "type": "fault_plan",
+              "proposed": {
+                "message_id": "fault-71284153",
+                "timestamp": "2026-11-22T12:59:49.596304+00:00",
+                "fault_category": "pod_termination",
+                "target_service": "checkoutservice",
+                "target_namespace": "chaos-demo",
+                "parameters": {
+                  "mode": "one",
+                  "duration": "30s",
+                  "action": "pod-kill"
+                },
+                "predicted_propagation": [
+                  "frontend"
+                ],
+                "expected_observable_impact": "Measure the effect of network_latency on paymentservice using live telemetry.",
+                "reasoning_trace": "",
+                "decision_source": "deterministic_fallback",
+                "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+                "provider": "fallback",
+                "model": null,
+                "llm_attempted": true,
+                "attempt_count": 1,
+                "retry_count": 0,
+                "structured_output_valid": null,
+                "llm_latency_seconds": 0.86,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "blast_radius_fraction": 0.182
+              },
+              "authorized": "approved"
+            }
+          ],
+          "tool_calls": [
+            {
+              "operation": "fault_injector",
+              "target_service": "checkoutservice",
+              "fault_category": "pod_termination",
+              "resource_created": false,
+              "activation_verified": true,
+              "activation_evidence": "simulated fault applied",
+              "resource_kind": null,
+              "resource_name": null,
+              "receipt": null
+            }
+          ],
+          "llm": {
+            "required": true,
+            "provider": "fallback",
+            "model": null,
+            "status": "DETERMINISTIC_FALLBACK_AFTER_LLM_FAILURE",
+            "attempted": true,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": 0.86,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
+          },
+          "confidence": {
+            "value": null,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:49.596304+00:00",
+          "completed_at": "2026-11-22T12:59:49.596304+00:00",
+          "duration_ms": null
+        },
+        "recovery": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-02",
+          "run_id": "run-219eda4f330e",
+          "agent": "Recovery Agent",
+          "phase": "recovery",
+          "execution_mode": "simulated",
+          "status": "SUCCESS",
+          "summary": "Executor reported: SIMULATOR: FaultSimulator.remediate(restart_based) returned True.",
+          "target": {
+            "service": "checkoutservice",
+            "namespace": "chaos-demo"
+          },
+          "observations": [],
+          "evidence": [],
+          "reasoning_summary": null,
+          "decision": {
+            "success": true,
+            "proposed_action": "kubectl rollout restart deployment/frontend -n chaos-demo",
+            "executor_action": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+            "executor_success": true
+          },
+          "actions": [
+            {
+              "type": "executed_action",
+              "action": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+              "category": "restart_based"
+            }
+          ],
+          "tool_calls": [
+            {
+              "operation": "typed_recovery_executor",
+              "result": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+              "effects": []
+            }
+          ],
+          "llm": {
+            "required": true,
+            "provider": "fallback",
+            "model": null,
+            "status": "DETERMINISTIC_FALLBACK_AFTER_LLM_FAILURE",
+            "attempted": true,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": 0.61,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
+          },
+          "confidence": {
+            "value": null,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:50.646248+00:00",
+          "completed_at": "2026-11-22T12:59:50.646248+00:00",
+          "duration_ms": null
+        },
+        "validation": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-02",
+          "run_id": "run-219eda4f330e",
+          "agent": "Validation Agent",
+          "phase": "validation",
+          "execution_mode": "simulated",
+          "status": "SUCCESS",
+          "summary": "Independent recovery checks passed.",
+          "target": {
+            "service": "checkoutservice",
+            "namespace": "chaos-demo"
+          },
+          "observations": [],
+          "evidence": [
+            {
+              "source": "simulator",
+              "metrics": {
+                "timestamp": "2026-11-22T12:59:50.647554+00:00",
+                "p50_latency_ms": 0.0,
+                "p95_latency_ms": 0.0,
+                "p99_latency_ms": 50.45639043055688,
+                "success_rate": 1.0,
+                "error_rate": 0.0,
+                "cpu_utilization": 0.0,
+                "memory_utilization": 0.0,
+                "pod_restarts": 0,
+                "metrics_available": true,
+                "sample_count": 0,
+                "freshness_seconds": null,
+                "missing_signals": []
+              },
+              "valid": true
+            }
+          ],
+          "reasoning_summary": null,
+          "decision": {
+            "verification_passed": true,
+            "failed_criteria": []
+          },
+          "actions": [],
+          "tool_calls": [],
+          "llm": {
+            "required": true,
+            "provider": "fallback",
+            "model": null,
+            "status": "DETERMINISTIC_FALLBACK_AFTER_LLM_FAILURE",
+            "attempted": true,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": 0.28,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
+          },
+          "confidence": {
+            "value": null,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:50.927972+00:00",
+          "completed_at": "2026-11-22T12:59:50.927972+00:00",
+          "duration_ms": null
+        }
+      },
+      "experiment_id": "pod_termination-02",
+      "run_id": "run-219eda4f330e",
+      "fault_cleanup": {}
+    },
+    "execution_error": null,
     "repetition": 1,
-    "timestamp": "2026-08-31T13:58:02.164713+00:00"
+    "timestamp": "2026-11-22T12:59:50.927972+00:00",
+    "run_id": "run-219eda4f330e",
+    "fault_resource_created": false,
+    "fault_activation_verified": true
   },
   {
     "scenario_id": "pod_termination-02",
     "arm": "rule_based",
     "fault_category": "pod_termination",
-    "ttr_seconds": 21.97,
+    "ttr_seconds": 569.1565907961731,
     "recovered": true,
     "vulnerability_detected": false,
-    "is_simulated": false,
-    "notes": "live rule-based: inject + fixed delay + pod restart + poll",
+    "is_simulated": true,
+    "notes": "illustrative only -- replace with real Chaos Mesh timing",
     "api_cost_usd": null,
     "cycles_used": null,
-    "wall_clock_seconds": 21.97,
+    "wall_clock_seconds": null,
+    "trace_data": {},
+    "execution_error": null,
     "repetition": 1,
-    "timestamp": "2026-08-31T13:58:24.259623+00:00"
+    "timestamp": "2026-11-22T12:59:50.939103+00:00",
+    "run_id": null,
+    "fault_resource_created": null,
+    "fault_activation_verified": null
   },
   {
     "scenario_id": "pod_termination-03",
     "arm": "proposed",
     "fault_category": "pod_termination",
-    "ttr_seconds": 136.73,
-    "recovered": true,
-    "vulnerability_detected": true,
-    "is_simulated": false,
-    "notes": "",
-    "api_cost_usd": 0.012,
-    "cycles_used": 5,
-    "wall_clock_seconds": 136.73,
+    "ttr_seconds": null,
+    "recovered": false,
+    "vulnerability_detected": false,
+    "is_simulated": true,
+    "notes": "simulated wall-clock 0.72s",
+    "api_cost_usd": null,
+    "cycles_used": 1,
+    "wall_clock_seconds": 0.72,
+    "trace_data": {
+      "experiment_log": [
+        {
+          "cycle": 1,
+          "phase": "system_intelligence",
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "detail": {
+            "overall_status": "steady",
+            "health_status": "steady",
+            "degraded_services": [],
+            "metrics": {
+              "timestamp": "2026-11-22T12:59:52.715285+00:00",
+              "p50_latency_ms": 0.0,
+              "p95_latency_ms": 0.0,
+              "p99_latency_ms": 88.88266613941396,
+              "success_rate": 1.0,
+              "error_rate": 0.0,
+              "cpu_utilization": 0.0,
+              "memory_utilization": 0.0,
+              "pod_restarts": 0,
+              "metrics_available": true,
+              "sample_count": 0,
+              "freshness_seconds": null,
+              "missing_signals": []
+            }
+          }
+        },
+        {
+          "cycle": 1,
+          "phase": "incident_investigator",
+          "timestamp": "2026-11-22T12:59:52.715705+00:00",
+          "detail": {
+            "root_cause_service": null,
+            "blast_radius": 0.0
+          }
+        },
+        {
+          "cycle": 1,
+          "phase": "experiment_planner",
+          "timestamp": "2026-11-22T12:59:53.432972+00:00",
+          "detail": {
+            "target_service": "productcatalogservice",
+            "decision": "denied",
+            "fault_category": "pod_termination",
+            "blast_radius_fraction": 0.364,
+            "affected_services": [
+              "frontend",
+              "checkoutservice",
+              "recommendationservice",
+              "productcatalogservice"
+            ],
+            "dependency_service_count": 11,
+            "authorization_reason": "Blast radius exceeds per-experiment ceiling or remaining budget.",
+            "decision_source": "deterministic_fallback",
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
+          }
+        }
+      ],
+      "incident_analysis": {
+        "system_intelligence": {
+          "overall_status": "steady",
+          "composite_health_status": "steady",
+          "monitored_services_count": 11,
+          "metrics_available_count": 11,
+          "unavailable_services": [],
+          "degraded_services": [],
+          "absolute_violations": [],
+          "baseline_relative_anomalies": [],
+          "anomaly_detected": false,
+          "confidence": 0.95,
+          "supporting_evidence": [
+            "All 11 monitored services operating within steady-state thresholds."
+          ],
+          "uncertainty_factors": [],
+          "affected_services": [],
+          "missing_evidence": [],
+          "reasoning_summary": "Evaluated 11 services. Telemetry indicates normal steady-state operation.",
+          "decision_source": "deterministic"
+        },
+        "incident_investigator": {
+          "root_cause_service": null,
+          "blast_radius_fraction": 0.0,
+          "blast_radius_numerator": 0,
+          "blast_radius_denominator": 11,
+          "within_safety_budget": true,
+          "affected_services": [],
+          "anomaly_details": [],
+          "telemetry_anomaly_count": 0,
+          "telemetry_anomaly_services": [],
+          "telemetry_anomaly_fraction": 0.0,
+          "observed_service_count": 11,
+          "unavailable_services": [],
+          "dependency_service_count": 11,
+          "safety_budget_fraction": 0.3,
+          "evidence": "No service with available telemetry exceeded the configured thresholds.",
+          "confidence_score": 0.2,
+          "uncertainty_factors": [
+            "No active metric breaches detected above threshold"
+          ],
+          "hypotheses": [
+            {
+              "hypothesis_id": "hypo-none",
+              "candidate_service": "unknown",
+              "likelihood": "LOW",
+              "confidence_score": 0.2,
+              "evidence": "No service with available telemetry exceeded the configured thresholds.",
+              "affected_dependencies": []
+            }
+          ],
+          "decision_source": "deterministic"
+        }
+      },
+      "current_metrics": {
+        "timestamp": "2026-11-22T12:59:52.715285+00:00",
+        "p50_latency_ms": 0.0,
+        "p95_latency_ms": 0.0,
+        "p99_latency_ms": 88.88266613941396,
+        "success_rate": 1.0,
+        "error_rate": 0.0,
+        "cpu_utilization": 0.0,
+        "memory_utilization": 0.0,
+        "pod_restarts": 0,
+        "metrics_available": true,
+        "sample_count": 0,
+        "freshness_seconds": null,
+        "missing_signals": []
+      },
+      "service_metrics": {
+        "frontend": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "cartservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "checkoutservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "recommendationservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "paymentservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "shippingservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "emailservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "currencyservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "productcatalogservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 88.88266613941396,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.0,
+          "memory_utilization": 0.0,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "adservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "redis-cart": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        }
+      },
+      "baseline_service_metrics": {
+        "frontend": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "cartservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "checkoutservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "recommendationservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "paymentservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "shippingservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "emailservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "currencyservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "productcatalogservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 88.88266613941396,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.0,
+          "memory_utilization": 0.0,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "adservice": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "redis-cart": {
+          "timestamp": "2026-11-22T12:59:52.715285+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        }
+      },
+      "fault_reports": [
+        {
+          "message_id": "fault-ee7d8911",
+          "timestamp": "2026-11-22T12:59:53.432972+00:00",
+          "fault_category": "pod_termination",
+          "target_service": "productcatalogservice",
+          "target_namespace": "chaos-demo",
+          "parameters": {
+            "mode": "one",
+            "duration": "30s",
+            "action": "pod-kill"
+          },
+          "predicted_propagation": [
+            "frontend",
+            "checkoutservice",
+            "recommendationservice"
+          ],
+          "expected_observable_impact": "Measure the effect of network_latency on paymentservice using live telemetry.",
+          "reasoning_trace": "",
+          "decision_source": "deterministic_fallback",
+          "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+          "provider": "fallback",
+          "model": null,
+          "llm_attempted": true,
+          "attempt_count": 1,
+          "retry_count": 0,
+          "structured_output_valid": null,
+          "llm_latency_seconds": 0.72,
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "blast_radius_fraction": 0.364
+        }
+      ],
+      "experiment_authorizations": [
+        {
+          "message_id": "auth-fault-ee7d8911",
+          "timestamp": "2026-11-22T12:59:53.432972+00:00",
+          "related_fault_report_id": "fault-ee7d8911",
+          "decision": "denied",
+          "max_allowed_blast_radius": 0.3,
+          "reason": "Blast radius exceeds per-experiment ceiling or remaining budget.",
+          "requires_human_ack": false
+        }
+      ],
+      "diagnostic_requests": [],
+      "healing_confirmations": [],
+      "validation_result": {},
+      "health_status": "steady",
+      "target_service": "productcatalogservice",
+      "terminated_reason": null,
+      "baseline_safety_gate": {
+        "allowed": true,
+        "reasons": []
+      },
+      "agent_results": {
+        "system_intelligence": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-03",
+          "run_id": "run-0961763910b6",
+          "agent": "System Intelligence Agent",
+          "phase": "system_intelligence",
+          "execution_mode": "simulated",
+          "status": "SUCCESS",
+          "summary": "Assessment: steady; 11 service metric snapshots available; degraded services: none recorded.",
+          "target": {
+            "service": "productcatalogservice",
+            "namespace": "chaos-demo"
+          },
+          "observations": [
+            {
+              "source": "simulator",
+              "source_type": "metric_snapshot",
+              "observed_at": "2026-11-22T12:59:52.715285+00:00",
+              "target_service": "productcatalogservice",
+              "valid": true,
+              "metrics": {
+                "timestamp": "2026-11-22T12:59:52.715285+00:00",
+                "p50_latency_ms": 0.0,
+                "p95_latency_ms": 0.0,
+                "p99_latency_ms": 88.88266613941396,
+                "success_rate": 1.0,
+                "error_rate": 0.0,
+                "cpu_utilization": 0.0,
+                "memory_utilization": 0.0,
+                "pod_restarts": 0,
+                "metrics_available": true,
+                "sample_count": 0,
+                "freshness_seconds": null,
+                "missing_signals": []
+              }
+            }
+          ],
+          "evidence": [
+            {
+              "source": "simulator",
+              "source_type": "metric_snapshot",
+              "observed_at": "2026-11-22T12:59:52.715285+00:00",
+              "target_service": "productcatalogservice",
+              "valid": true,
+              "metrics": {
+                "timestamp": "2026-11-22T12:59:52.715285+00:00",
+                "p50_latency_ms": 0.0,
+                "p95_latency_ms": 0.0,
+                "p99_latency_ms": 88.88266613941396,
+                "success_rate": 1.0,
+                "error_rate": 0.0,
+                "cpu_utilization": 0.0,
+                "memory_utilization": 0.0,
+                "pod_restarts": 0,
+                "metrics_available": true,
+                "sample_count": 0,
+                "freshness_seconds": null,
+                "missing_signals": []
+              }
+            }
+          ],
+          "reasoning_summary": "Evaluated 11 services. Telemetry indicates normal steady-state operation.",
+          "decision": {
+            "health_status": "steady",
+            "anomaly_detected": false
+          },
+          "actions": [],
+          "tool_calls": [],
+          "llm": {
+            "required": false,
+            "provider": null,
+            "model": null,
+            "status": "NOT_REQUIRED",
+            "attempted": false,
+            "attempt_count": 0,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": null,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": null
+          },
+          "confidence": {
+            "value": 0.95,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:52.715285+00:00",
+          "completed_at": "2026-11-22T12:59:52.715285+00:00",
+          "duration_ms": null
+        },
+        "incident_investigator": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-03",
+          "run_id": "run-0961763910b6",
+          "agent": "Incident Investigator Agent",
+          "phase": "incident_investigator",
+          "execution_mode": "simulated",
+          "status": "SUCCESS",
+          "summary": "No root cause was isolated from the recorded evidence.",
+          "target": {
+            "service": "productcatalogservice",
+            "namespace": "chaos-demo"
+          },
+          "observations": [],
+          "evidence": [],
+          "reasoning_summary": "No service with available telemetry exceeded the configured thresholds.",
+          "decision": {
+            "root_cause_service": null,
+            "within_safety_budget": true,
+            "topology_impact": null,
+            "observed_anomaly_footprint": 0.0
+          },
+          "actions": [],
+          "tool_calls": [],
+          "llm": {
+            "required": true,
+            "provider": null,
+            "model": null,
+            "status": "NOT_ATTEMPTED",
+            "attempted": false,
+            "attempt_count": 0,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": null,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": null
+          },
+          "confidence": {
+            "value": 0.2,
+            "explanation": [
+              "No active metric breaches detected above threshold"
+            ]
+          },
+          "limitations": [
+            "No active metric breaches detected above threshold"
+          ],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:52.715705+00:00",
+          "completed_at": "2026-11-22T12:59:52.715705+00:00",
+          "duration_ms": null
+        },
+        "experiment_planner": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-03",
+          "run_id": "run-0961763910b6",
+          "agent": "Experiment Planner Agent",
+          "phase": "experiment_planner",
+          "execution_mode": "simulated",
+          "status": "BLOCKED",
+          "summary": "Proposed pod_termination for productcatalogservice with recorded parameters.",
+          "target": {
+            "service": "productcatalogservice",
+            "namespace": "chaos-demo"
+          },
+          "observations": [
+            {
+              "source": "graph_state",
+              "fault_category": "pod_termination",
+              "target_service": "productcatalogservice",
+              "parameters": {
+                "mode": "one",
+                "duration": "30s",
+                "action": "pod-kill"
+              }
+            }
+          ],
+          "evidence": [
+            {
+              "source": "safety_gate",
+              "decision": "denied",
+              "reason": "Blast radius exceeds per-experiment ceiling or remaining budget."
+            }
+          ],
+          "reasoning_summary": null,
+          "decision": {
+            "decision": "denied",
+            "reason": "Blast radius exceeds per-experiment ceiling or remaining budget.",
+            "proposed_fault": {
+              "message_id": "fault-ee7d8911",
+              "timestamp": "2026-11-22T12:59:53.432972+00:00",
+              "fault_category": "pod_termination",
+              "target_service": "productcatalogservice",
+              "target_namespace": "chaos-demo",
+              "parameters": {
+                "mode": "one",
+                "duration": "30s",
+                "action": "pod-kill"
+              },
+              "predicted_propagation": [
+                "frontend",
+                "checkoutservice",
+                "recommendationservice"
+              ],
+              "expected_observable_impact": "Measure the effect of network_latency on paymentservice using live telemetry.",
+              "reasoning_trace": "",
+              "decision_source": "deterministic_fallback",
+              "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+              "provider": "fallback",
+              "model": null,
+              "llm_attempted": true,
+              "attempt_count": 1,
+              "retry_count": 0,
+              "structured_output_valid": null,
+              "llm_latency_seconds": 0.72,
+              "prompt_tokens": null,
+              "completion_tokens": null,
+              "blast_radius_fraction": 0.364
+            }
+          },
+          "actions": [
+            {
+              "type": "fault_plan",
+              "proposed": {
+                "message_id": "fault-ee7d8911",
+                "timestamp": "2026-11-22T12:59:53.432972+00:00",
+                "fault_category": "pod_termination",
+                "target_service": "productcatalogservice",
+                "target_namespace": "chaos-demo",
+                "parameters": {
+                  "mode": "one",
+                  "duration": "30s",
+                  "action": "pod-kill"
+                },
+                "predicted_propagation": [
+                  "frontend",
+                  "checkoutservice",
+                  "recommendationservice"
+                ],
+                "expected_observable_impact": "Measure the effect of network_latency on paymentservice using live telemetry.",
+                "reasoning_trace": "",
+                "decision_source": "deterministic_fallback",
+                "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+                "provider": "fallback",
+                "model": null,
+                "llm_attempted": true,
+                "attempt_count": 1,
+                "retry_count": 0,
+                "structured_output_valid": null,
+                "llm_latency_seconds": 0.72,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "blast_radius_fraction": 0.364
+              },
+              "authorized": "denied"
+            }
+          ],
+          "tool_calls": [],
+          "llm": {
+            "required": true,
+            "provider": "fallback",
+            "model": null,
+            "status": "DETERMINISTIC_FALLBACK_AFTER_LLM_FAILURE",
+            "attempted": true,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": 0.72,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
+          },
+          "confidence": {
+            "value": null,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:53.432972+00:00",
+          "completed_at": "2026-11-22T12:59:53.432972+00:00",
+          "duration_ms": null
+        },
+        "recovery": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-03",
+          "run_id": "run-0961763910b6",
+          "agent": "Recovery Agent",
+          "phase": "recovery",
+          "execution_mode": "simulated",
+          "status": "BLOCKED",
+          "summary": "No recovery executor result was recorded.",
+          "target": {
+            "service": "productcatalogservice",
+            "namespace": "chaos-demo"
+          },
+          "observations": [],
+          "evidence": [],
+          "reasoning_summary": null,
+          "decision": {
+            "success": null,
+            "proposed_action": null,
+            "executor_action": null,
+            "executor_success": null
+          },
+          "actions": [],
+          "tool_calls": [],
+          "llm": {
+            "required": true,
+            "provider": null,
+            "model": null,
+            "status": "NOT_ATTEMPTED",
+            "attempted": false,
+            "attempt_count": 0,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": null,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": null
+          },
+          "confidence": {
+            "value": null,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": null,
+          "completed_at": null,
+          "duration_ms": null
+        },
+        "validation": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-03",
+          "run_id": "run-0961763910b6",
+          "agent": "Validation Agent",
+          "phase": "validation",
+          "execution_mode": "simulated",
+          "status": "FAILED",
+          "summary": "Recovery is not independently verified.",
+          "target": {
+            "service": "productcatalogservice",
+            "namespace": "chaos-demo"
+          },
+          "observations": [],
+          "evidence": [
+            {
+              "source": "simulator",
+              "metrics": {
+                "timestamp": "2026-11-22T12:59:52.715285+00:00",
+                "p50_latency_ms": 0.0,
+                "p95_latency_ms": 0.0,
+                "p99_latency_ms": 88.88266613941396,
+                "success_rate": 1.0,
+                "error_rate": 0.0,
+                "cpu_utilization": 0.0,
+                "memory_utilization": 0.0,
+                "pod_restarts": 0,
+                "metrics_available": true,
+                "sample_count": 0,
+                "freshness_seconds": null,
+                "missing_signals": []
+              },
+              "valid": true
+            }
+          ],
+          "reasoning_summary": null,
+          "decision": {
+            "verification_passed": null,
+            "failed_criteria": []
+          },
+          "actions": [],
+          "tool_calls": [],
+          "llm": {
+            "required": true,
+            "provider": null,
+            "model": null,
+            "status": "NOT_ATTEMPTED",
+            "attempted": false,
+            "attempt_count": 0,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": null,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": null
+          },
+          "confidence": {
+            "value": null,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": null,
+          "completed_at": null,
+          "duration_ms": null
+        }
+      },
+      "experiment_id": "pod_termination-03",
+      "run_id": "run-0961763910b6",
+      "fault_cleanup": {}
+    },
+    "execution_error": null,
     "repetition": 1,
-    "timestamp": "2026-08-31T14:01:14.498670+00:00"
+    "timestamp": "2026-11-22T12:59:53.434107+00:00",
+    "run_id": "run-0961763910b6",
+    "fault_resource_created": false,
+    "fault_activation_verified": false
   },
   {
     "scenario_id": "pod_termination-03",
     "arm": "rule_based",
     "fault_category": "pod_termination",
-    "ttr_seconds": 73.75,
+    "ttr_seconds": 630.5209356821554,
     "recovered": true,
     "vulnerability_detected": false,
-    "is_simulated": false,
-    "notes": "live rule-based: inject + fixed delay + pod restart + poll",
+    "is_simulated": true,
+    "notes": "illustrative only -- replace with real Chaos Mesh timing",
     "api_cost_usd": null,
     "cycles_used": null,
-    "wall_clock_seconds": 73.75,
+    "wall_clock_seconds": null,
+    "trace_data": {},
+    "execution_error": null,
     "repetition": 1,
-    "timestamp": "2026-08-31T14:02:28.391219+00:00"
+    "timestamp": "2026-11-22T12:59:53.443697+00:00",
+    "run_id": null,
+    "fault_resource_created": null,
+    "fault_activation_verified": null
   },
   {
     "scenario_id": "pod_termination-04",
     "arm": "proposed",
     "fault_category": "pod_termination",
-    "ttr_seconds": 172.25,
+    "ttr_seconds": 15,
     "recovered": true,
     "vulnerability_detected": true,
-    "is_simulated": false,
-    "notes": "",
-    "api_cost_usd": 0.012,
-    "cycles_used": 5,
-    "wall_clock_seconds": 172.25,
+    "is_simulated": true,
+    "notes": "simulated wall-clock 2.81s",
+    "api_cost_usd": null,
+    "cycles_used": 2,
+    "wall_clock_seconds": 2.81,
+    "trace_data": {
+      "experiment_log": [
+        {
+          "cycle": 1,
+          "phase": "system_intelligence",
+          "timestamp": "2026-11-22T12:59:55.105407+00:00",
+          "detail": {
+            "overall_status": "steady",
+            "health_status": "steady",
+            "degraded_services": [],
+            "metrics": {
+              "timestamp": "2026-11-22T12:59:55.105407+00:00",
+              "p50_latency_ms": 0.0,
+              "p95_latency_ms": 0.0,
+              "p99_latency_ms": 70.94074087821502,
+              "success_rate": 1.0,
+              "error_rate": 0.0,
+              "cpu_utilization": 0.0,
+              "memory_utilization": 0.0,
+              "pod_restarts": 0,
+              "metrics_available": true,
+              "sample_count": 0,
+              "freshness_seconds": null,
+              "missing_signals": []
+            }
+          }
+        },
+        {
+          "cycle": 1,
+          "phase": "incident_investigator",
+          "timestamp": "2026-11-22T12:59:55.105407+00:00",
+          "detail": {
+            "root_cause_service": null,
+            "blast_radius": 0.0
+          }
+        },
+        {
+          "cycle": 1,
+          "phase": "experiment_planner",
+          "timestamp": "2026-11-22T12:59:55.957157+00:00",
+          "detail": {
+            "target_service": "frontend",
+            "decision": "approved",
+            "fault_category": "pod_termination",
+            "blast_radius_fraction": 0.091,
+            "affected_services": [
+              "frontend"
+            ],
+            "dependency_service_count": 11,
+            "authorization_reason": "Within blast-radius budget and not flagged as high-risk.",
+            "decision_source": "deterministic_fallback",
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
+          }
+        },
+        {
+          "cycle": 1,
+          "phase": "fault_injector",
+          "timestamp": "2026-11-22T12:59:55.957734+00:00",
+          "detail": {
+            "target_service": "frontend",
+            "fault_category": "pod_termination",
+            "resource_created": false,
+            "activation_verified": true,
+            "activation_evidence": "simulated fault applied",
+            "resource_kind": null,
+            "resource_name": null,
+            "receipt": null
+          }
+        },
+        {
+          "cycle": 2,
+          "phase": "system_intelligence",
+          "timestamp": "2026-11-22T12:59:55.959157+00:00",
+          "detail": {
+            "overall_status": "critical",
+            "health_status": "critical",
+            "degraded_services": [
+              {
+                "service": "frontend",
+                "status": "critical",
+                "error_rate": 0.3154421942272623,
+                "p99_latency_ms": 746.25,
+                "health_score": 0.0
+              }
+            ],
+            "metrics": {
+              "timestamp": "2026-11-22T12:59:55.958386+00:00",
+              "p50_latency_ms": 0.0,
+              "p95_latency_ms": 0.0,
+              "p99_latency_ms": 746.25,
+              "success_rate": 1.0,
+              "error_rate": 0.3154421942272623,
+              "cpu_utilization": 0.5,
+              "memory_utilization": 0.0,
+              "pod_restarts": 1,
+              "metrics_available": true,
+              "sample_count": 0,
+              "freshness_seconds": null,
+              "missing_signals": []
+            }
+          }
+        },
+        {
+          "cycle": 2,
+          "phase": "incident_investigator",
+          "timestamp": "2026-11-22T12:59:56.866755+00:00",
+          "detail": {
+            "root_cause_service": "frontend",
+            "blast_radius": 0.091
+          }
+        },
+        {
+          "cycle": 2,
+          "phase": "recovery",
+          "timestamp": "2026-11-22T12:59:57.176190+00:00",
+          "detail": {
+            "category": "restart_based",
+            "success": true,
+            "proposed_category": "restart_based",
+            "proposed_action": "kubectl rollout restart deployment/frontend -n chaos-demo",
+            "authorization_decision": "APPROVED",
+            "authorized_category": "restart_based",
+            "executor_operation": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+            "executor_success": true,
+            "decision_source": "deterministic_fallback",
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+            "provider": "fallback",
+            "model": null,
+            "latency_seconds": 0.31,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "attempted": true,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "structured_output_valid": null
+          }
+        },
+        {
+          "cycle": 2,
+          "phase": "fault_cleanup",
+          "timestamp": "2026-11-22T12:59:57.176190+00:00",
+          "detail": {
+            "attempted": null,
+            "verified": null,
+            "resource_removed": null
+          }
+        },
+        {
+          "cycle": 2,
+          "phase": "validation",
+          "timestamp": "2026-11-22T12:59:57.917849+00:00",
+          "detail": {
+            "verification_passed": true,
+            "status": "steady",
+            "health_score": 100.0,
+            "recovery_attempts": 1,
+            "fault_removal_verified": true,
+            "related_services_checked": [],
+            "failed_criteria": []
+          }
+        }
+      ],
+      "incident_analysis": {
+        "system_intelligence": {
+          "overall_status": "critical",
+          "composite_health_status": "critical",
+          "monitored_services_count": 11,
+          "metrics_available_count": 11,
+          "unavailable_services": [],
+          "degraded_services": [
+            {
+              "service": "frontend",
+              "status": "critical",
+              "error_rate": 0.3154421942272623,
+              "p99_latency_ms": 746.25,
+              "health_score": 0.0
+            }
+          ],
+          "absolute_violations": [
+            {
+              "service": "frontend",
+              "status": "critical",
+              "error_rate": 0.3154421942272623,
+              "p99_latency_ms": 746.25,
+              "health_score": 0.0
+            }
+          ],
+          "baseline_relative_anomalies": [
+            {
+              "service": "frontend",
+              "metric": "p99_latency_ms",
+              "baseline": 70.9,
+              "current": 746.2,
+              "delta_ms": 675.3,
+              "factor": 10.5,
+              "reason": "p99 latency increased 675.3 ms (10.5x baseline 70.9 ms)"
+            },
+            {
+              "service": "frontend",
+              "metric": "error_rate",
+              "baseline": 0.0,
+              "current": 0.3154,
+              "delta": 0.3154,
+              "reason": "error rate increased by 31.54%"
+            }
+          ],
+          "anomaly_detected": true,
+          "confidence": 0.95,
+          "supporting_evidence": [
+            "frontend crossed absolute health threshold (status=critical, p99=746.2ms, errors=31.54%)",
+            "frontend baseline-relative anomaly: p99 latency increased 675.3 ms (10.5x baseline 70.9 ms)",
+            "frontend baseline-relative anomaly: error rate increased by 31.54%"
+          ],
+          "uncertainty_factors": [],
+          "affected_services": [
+            "frontend"
+          ],
+          "missing_evidence": [],
+          "reasoning_summary": "Evaluated 11 services. Detected 1 service(s) exceeding absolute health threshold.",
+          "decision_source": "deterministic"
+        },
+        "incident_investigator": {
+          "root_cause_service": "frontend",
+          "blast_radius_fraction": 0.091,
+          "blast_radius_numerator": 1,
+          "blast_radius_denominator": 11,
+          "within_safety_budget": true,
+          "affected_services": [
+            "frontend"
+          ],
+          "topology_affected_services": [
+            "frontend"
+          ],
+          "topology_blast_radius_fraction": 0.091,
+          "topology_numerator": 1,
+          "anomaly_details": [
+            {
+              "service": "frontend",
+              "error_rate": 0.3154421942272623,
+              "p99_latency_ms": 746.25,
+              "baseline_p99_latency_ms": 70.94074087821502,
+              "p99_latency_delta_ms": 675.309259121785,
+              "reasons": [
+                "error rate above 5%",
+                "p99 latency above 400 ms"
+              ]
+            }
+          ],
+          "code_intelligence_evidence": [],
+          "telemetry_anomaly_count": 1,
+          "telemetry_anomaly_services": [
+            "frontend"
+          ],
+          "telemetry_anomaly_fraction": 0.091,
+          "observed_service_count": 11,
+          "unavailable_services": [],
+          "dependency_service_count": 11,
+          "safety_budget_fraction": 0.3,
+          "evidence": "Telemetry breaches isolated on frontend.",
+          "confidence_score": 0.85,
+          "uncertainty_factors": [],
+          "hypotheses": [
+            {
+              "candidate_service": "frontend",
+              "likelihood": "HIGH",
+              "confidence_score": 0.85,
+              "supporting_evidence": "Telemetry metric breaches observed on frontend.",
+              "contradicting_evidence": "No conflicting telemetry from upstream dependencies.",
+              "causal_mechanism": "Direct degradation on frontend propagating downstream."
+            }
+          ],
+          "decision_source": "deterministic_fallback",
+          "rag_citations": [
+            {
+              "doc_id": "mem-inc-exp-950c4ae2",
+              "title": "Verified Incident Recovery: frontend (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Verified Incident [exp-950c4ae2]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency eleva"
+            },
+            {
+              "doc_id": "mem-inc-exp-8ce710ed",
+              "title": "Verified Incident Recovery: frontend (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Verified Incident [exp-8ce710ed]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency eleva"
+            }
+          ],
+          "likely_causal_path": [
+            "frontend"
+          ],
+          "model": null,
+          "provider": "fallback",
+          "latency_seconds": 0.91,
+          "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      },
+      "current_metrics": {
+        "timestamp": "2026-11-22T12:59:57.178153+00:00",
+        "p50_latency_ms": 0.0,
+        "p95_latency_ms": 0.0,
+        "p99_latency_ms": 40.242838874629534,
+        "success_rate": 1.0,
+        "error_rate": 0.0,
+        "cpu_utilization": 0.0,
+        "memory_utilization": 0.0,
+        "pod_restarts": 0,
+        "metrics_available": true,
+        "sample_count": 0,
+        "freshness_seconds": null,
+        "missing_signals": []
+      },
+      "service_metrics": {
+        "frontend": {
+          "timestamp": "2026-11-22T12:59:55.958386+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 746.25,
+          "success_rate": 1.0,
+          "error_rate": 0.3154421942272623,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.0,
+          "pod_restarts": 1,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "cartservice": {
+          "timestamp": "2026-11-22T12:59:55.958386+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "checkoutservice": {
+          "timestamp": "2026-11-22T12:59:55.958386+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "recommendationservice": {
+          "timestamp": "2026-11-22T12:59:55.958386+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "paymentservice": {
+          "timestamp": "2026-11-22T12:59:55.958386+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "shippingservice": {
+          "timestamp": "2026-11-22T12:59:55.958386+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "emailservice": {
+          "timestamp": "2026-11-22T12:59:55.958386+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "currencyservice": {
+          "timestamp": "2026-11-22T12:59:55.958386+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "productcatalogservice": {
+          "timestamp": "2026-11-22T12:59:55.958386+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "adservice": {
+          "timestamp": "2026-11-22T12:59:55.958386+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "redis-cart": {
+          "timestamp": "2026-11-22T12:59:55.958386+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        }
+      },
+      "baseline_service_metrics": {
+        "frontend": {
+          "timestamp": "2026-11-22T12:59:55.105407+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 70.94074087821502,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.0,
+          "memory_utilization": 0.0,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "cartservice": {
+          "timestamp": "2026-11-22T12:59:55.105407+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "checkoutservice": {
+          "timestamp": "2026-11-22T12:59:55.105407+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "recommendationservice": {
+          "timestamp": "2026-11-22T12:59:55.105407+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "paymentservice": {
+          "timestamp": "2026-11-22T12:59:55.105407+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "shippingservice": {
+          "timestamp": "2026-11-22T12:59:55.105407+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "emailservice": {
+          "timestamp": "2026-11-22T12:59:55.105407+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "currencyservice": {
+          "timestamp": "2026-11-22T12:59:55.105407+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "productcatalogservice": {
+          "timestamp": "2026-11-22T12:59:55.105407+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "adservice": {
+          "timestamp": "2026-11-22T12:59:55.105407+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        },
+        "redis-cart": {
+          "timestamp": "2026-11-22T12:59:55.105407+00:00",
+          "p50_latency_ms": 0.0,
+          "p95_latency_ms": 0.0,
+          "p99_latency_ms": 100.0,
+          "success_rate": 1.0,
+          "error_rate": 0.0,
+          "cpu_utilization": 0.5,
+          "memory_utilization": 0.5,
+          "pod_restarts": 0,
+          "metrics_available": true,
+          "sample_count": 0,
+          "freshness_seconds": null,
+          "missing_signals": []
+        }
+      },
+      "fault_reports": [
+        {
+          "message_id": "fault-ca84e9ae",
+          "timestamp": "2026-11-22T12:59:55.957157+00:00",
+          "fault_category": "pod_termination",
+          "target_service": "frontend",
+          "target_namespace": "chaos-demo",
+          "parameters": {
+            "mode": "one",
+            "duration": "30s",
+            "action": "pod-kill"
+          },
+          "predicted_propagation": [],
+          "expected_observable_impact": "Measure the effect of network_latency on paymentservice using live telemetry.",
+          "reasoning_trace": "",
+          "decision_source": "deterministic_fallback",
+          "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+          "provider": "fallback",
+          "model": null,
+          "llm_attempted": true,
+          "attempt_count": 1,
+          "retry_count": 0,
+          "structured_output_valid": null,
+          "llm_latency_seconds": 0.86,
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "blast_radius_fraction": 0.091
+        }
+      ],
+      "experiment_authorizations": [
+        {
+          "message_id": "auth-fault-ca84e9ae",
+          "timestamp": "2026-11-22T12:59:55.957157+00:00",
+          "related_fault_report_id": "fault-ca84e9ae",
+          "decision": "approved",
+          "max_allowed_blast_radius": 0.091,
+          "reason": "Within blast-radius budget and not flagged as high-risk.",
+          "requires_human_ack": false
+        }
+      ],
+      "diagnostic_requests": [
+        {
+          "message_id": "diag-487673a1",
+          "timestamp": "2026-11-22T12:59:56.868539+00:00",
+          "related_fault_message_id": "fault-ca84e9ae",
+          "anomalous_metrics": {
+            "error_rate": 0.3154421942272623,
+            "p99_latency_ms": 746.25,
+            "pod_restarts": 1.0
+          },
+          "affected_services": [
+            "frontend"
+          ],
+          "investigation_context": {
+            "fault_category": "pod_termination",
+            "target_service": "frontend",
+            "namespace": "chaos-demo",
+            "fault_injected": true,
+            "recovery_attempt": 1,
+            "previous_action": null,
+            "rag_grounded_recommendation": "Restarted degraded pods for frontend",
+            "rag_confidence": 0.98,
+            "rag_citation": {
+              "doc_id": "mem-inc-exp-950c4ae2",
+              "source_id": "mem-inc-exp-950c4ae2",
+              "title": "Verified Incident Recovery: frontend (pod_termination)",
+              "category": "incident_history",
+              "execution_mode": "live",
+              "validation_status": "VERIFIED_LIVE",
+              "is_simulated": false,
+              "verified": true,
+              "contextual_only": false,
+              "relevance_score": 8.0,
+              "evidence_snippet": "Past Verified Incident [exp-950c4ae2]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency elevation.\nApplied Recovery Action: Restarted degraded pods for frontend\nEmpirical Time to Reco..."
+            }
+          },
+          "lookback_window_minutes": 5,
+          "severity": "critical"
+        }
+      ],
+      "healing_confirmations": [
+        {
+          "message_id": "heal-pod_termination-04",
+          "timestamp": "2026-11-22T12:59:57.176190+00:00",
+          "related_diagnostic_request_id": "diag-487673a1",
+          "remediation_category": "restart_based",
+          "action_taken": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+          "dry_run_validated": false,
+          "success": true,
+          "root_cause_summary": "simulated",
+          "reasoning_trace": "",
+          "secondary_effects_observed": []
+        }
+      ],
+      "validation_result": {
+        "is_steady": true,
+        "health_score": 100.0,
+        "error_rate": 0.0,
+        "p99_latency_ms": 40.242838874629534,
+        "health_score_healthy": true,
+        "error_rate_healthy": true,
+        "latency_healthy": true,
+        "health_score_threshold": 95.0,
+        "error_rate_threshold": 0.01,
+        "latency_p99_threshold_ms": 200.0,
+        "failed_criteria": [],
+        "status": "steady",
+        "verification_passed": true,
+        "metrics_available": true,
+        "freshness_seconds": null,
+        "sample_count": 0,
+        "related_services_checked": [],
+        "related_service_failures": [],
+        "related_service_metrics": {},
+        "decision_source": "deterministic_fallback",
+        "llm_interpretation": "Post-remediation telemetry confirms metrics have stabilized on cartservice.",
+        "recovery_quality": "COMPLETE",
+        "regression_risk": "LOW",
+        "operational_notes": [
+          "Latencies and error rates within acceptable SLO limits."
+        ],
+        "model": null,
+        "provider": "fallback",
+        "latency_seconds": 0.74,
+        "attempted": true,
+        "attempt_count": 1,
+        "retry_count": 0,
+        "structured_output_valid": null,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+        "fault_removal_verified": true,
+        "recovery_attempts": 1,
+        "max_recovery_attempts": 2
+      },
+      "health_status": "steady",
+      "target_service": "frontend",
+      "terminated_reason": null,
+      "baseline_safety_gate": {
+        "allowed": true,
+        "reasons": []
+      },
+      "agent_results": {
+        "system_intelligence": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-04",
+          "run_id": "run-9800ca1ffd89",
+          "agent": "System Intelligence Agent",
+          "phase": "system_intelligence",
+          "execution_mode": "simulated",
+          "status": "SUCCESS",
+          "summary": "Assessment: critical; 11 service metric snapshots available; degraded services: frontend.",
+          "target": {
+            "service": "frontend",
+            "namespace": "chaos-demo"
+          },
+          "observations": [
+            {
+              "source": "simulator",
+              "source_type": "metric_snapshot",
+              "observed_at": "2026-11-22T12:59:55.105407+00:00",
+              "target_service": "frontend",
+              "valid": true,
+              "metrics": {
+                "timestamp": "2026-11-22T12:59:55.105407+00:00",
+                "p50_latency_ms": 0.0,
+                "p95_latency_ms": 0.0,
+                "p99_latency_ms": 70.94074087821502,
+                "success_rate": 1.0,
+                "error_rate": 0.0,
+                "cpu_utilization": 0.0,
+                "memory_utilization": 0.0,
+                "pod_restarts": 0,
+                "metrics_available": true,
+                "sample_count": 0,
+                "freshness_seconds": null,
+                "missing_signals": []
+              }
+            }
+          ],
+          "evidence": [
+            {
+              "source": "simulator",
+              "source_type": "metric_snapshot",
+              "observed_at": "2026-11-22T12:59:55.105407+00:00",
+              "target_service": "frontend",
+              "valid": true,
+              "metrics": {
+                "timestamp": "2026-11-22T12:59:55.105407+00:00",
+                "p50_latency_ms": 0.0,
+                "p95_latency_ms": 0.0,
+                "p99_latency_ms": 70.94074087821502,
+                "success_rate": 1.0,
+                "error_rate": 0.0,
+                "cpu_utilization": 0.0,
+                "memory_utilization": 0.0,
+                "pod_restarts": 0,
+                "metrics_available": true,
+                "sample_count": 0,
+                "freshness_seconds": null,
+                "missing_signals": []
+              }
+            }
+          ],
+          "reasoning_summary": "Evaluated 11 services. Detected 1 service(s) exceeding absolute health threshold.",
+          "decision": {
+            "health_status": "critical",
+            "anomaly_detected": true
+          },
+          "actions": [],
+          "tool_calls": [],
+          "llm": {
+            "required": false,
+            "provider": null,
+            "model": null,
+            "status": "NOT_REQUIRED",
+            "attempted": false,
+            "attempt_count": 0,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": null,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": null
+          },
+          "confidence": {
+            "value": 0.95,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:55.105407+00:00",
+          "completed_at": "2026-11-22T12:59:55.959157+00:00",
+          "duration_ms": null
+        },
+        "incident_investigator": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-04",
+          "run_id": "run-9800ca1ffd89",
+          "agent": "Incident Investigator Agent",
+          "phase": "incident_investigator",
+          "execution_mode": "simulated",
+          "status": "SUCCESS",
+          "summary": "Observed candidate: frontend.",
+          "target": {
+            "service": "frontend",
+            "namespace": "chaos-demo"
+          },
+          "observations": [
+            {
+              "service": "frontend",
+              "error_rate": 0.3154421942272623,
+              "p99_latency_ms": 746.25,
+              "baseline_p99_latency_ms": 70.94074087821502,
+              "p99_latency_delta_ms": 675.309259121785,
+              "reasons": [
+                "error rate above 5%",
+                "p99 latency above 400 ms"
+              ]
+            },
+            {
+              "doc_id": "mem-inc-exp-950c4ae2",
+              "title": "Verified Incident Recovery: frontend (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Verified Incident [exp-950c4ae2]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency eleva"
+            },
+            {
+              "doc_id": "mem-inc-exp-8ce710ed",
+              "title": "Verified Incident Recovery: frontend (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Verified Incident [exp-8ce710ed]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency eleva"
+            }
+          ],
+          "evidence": [
+            {
+              "service": "frontend",
+              "error_rate": 0.3154421942272623,
+              "p99_latency_ms": 746.25,
+              "baseline_p99_latency_ms": 70.94074087821502,
+              "p99_latency_delta_ms": 675.309259121785,
+              "reasons": [
+                "error rate above 5%",
+                "p99 latency above 400 ms"
+              ]
+            },
+            {
+              "doc_id": "mem-inc-exp-950c4ae2",
+              "title": "Verified Incident Recovery: frontend (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Verified Incident [exp-950c4ae2]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency eleva"
+            },
+            {
+              "doc_id": "mem-inc-exp-8ce710ed",
+              "title": "Verified Incident Recovery: frontend (pod_termination)",
+              "category": "incident_history",
+              "snippet": "Past Verified Incident [exp-8ce710ed]:\nTarget Microservice: frontend\nFault Injected: pod_termination\nObserved Symptoms: Error rate drop, latency eleva"
+            }
+          ],
+          "reasoning_summary": "Telemetry breaches isolated on frontend.",
+          "decision": {
+            "root_cause_service": "frontend",
+            "within_safety_budget": true,
+            "topology_impact": 0.091,
+            "observed_anomaly_footprint": 0.091
+          },
+          "actions": [],
+          "tool_calls": [],
+          "llm": {
+            "required": true,
+            "provider": "fallback",
+            "model": null,
+            "status": "DETERMINISTIC_FALLBACK_AFTER_LLM_FAILURE",
+            "attempted": true,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": 0.91,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
+          },
+          "confidence": {
+            "value": 0.85,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:55.105407+00:00",
+          "completed_at": "2026-11-22T12:59:56.866755+00:00",
+          "duration_ms": null
+        },
+        "experiment_planner": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-04",
+          "run_id": "run-9800ca1ffd89",
+          "agent": "Experiment Planner Agent",
+          "phase": "experiment_planner",
+          "execution_mode": "simulated",
+          "status": "SUCCESS",
+          "summary": "Proposed pod_termination for frontend with recorded parameters.",
+          "target": {
+            "service": "frontend",
+            "namespace": "chaos-demo"
+          },
+          "observations": [
+            {
+              "source": "graph_state",
+              "fault_category": "pod_termination",
+              "target_service": "frontend",
+              "parameters": {
+                "mode": "one",
+                "duration": "30s",
+                "action": "pod-kill"
+              }
+            }
+          ],
+          "evidence": [
+            {
+              "source": "safety_gate",
+              "decision": "approved",
+              "reason": "Within blast-radius budget and not flagged as high-risk."
+            }
+          ],
+          "reasoning_summary": null,
+          "decision": {
+            "decision": "approved",
+            "reason": "Within blast-radius budget and not flagged as high-risk.",
+            "proposed_fault": {
+              "message_id": "fault-ca84e9ae",
+              "timestamp": "2026-11-22T12:59:55.957157+00:00",
+              "fault_category": "pod_termination",
+              "target_service": "frontend",
+              "target_namespace": "chaos-demo",
+              "parameters": {
+                "mode": "one",
+                "duration": "30s",
+                "action": "pod-kill"
+              },
+              "predicted_propagation": [],
+              "expected_observable_impact": "Measure the effect of network_latency on paymentservice using live telemetry.",
+              "reasoning_trace": "",
+              "decision_source": "deterministic_fallback",
+              "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+              "provider": "fallback",
+              "model": null,
+              "llm_attempted": true,
+              "attempt_count": 1,
+              "retry_count": 0,
+              "structured_output_valid": null,
+              "llm_latency_seconds": 0.86,
+              "prompt_tokens": null,
+              "completion_tokens": null,
+              "blast_radius_fraction": 0.091
+            }
+          },
+          "actions": [
+            {
+              "type": "fault_plan",
+              "proposed": {
+                "message_id": "fault-ca84e9ae",
+                "timestamp": "2026-11-22T12:59:55.957157+00:00",
+                "fault_category": "pod_termination",
+                "target_service": "frontend",
+                "target_namespace": "chaos-demo",
+                "parameters": {
+                  "mode": "one",
+                  "duration": "30s",
+                  "action": "pod-kill"
+                },
+                "predicted_propagation": [],
+                "expected_observable_impact": "Measure the effect of network_latency on paymentservice using live telemetry.",
+                "reasoning_trace": "",
+                "decision_source": "deterministic_fallback",
+                "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+                "provider": "fallback",
+                "model": null,
+                "llm_attempted": true,
+                "attempt_count": 1,
+                "retry_count": 0,
+                "structured_output_valid": null,
+                "llm_latency_seconds": 0.86,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "blast_radius_fraction": 0.091
+              },
+              "authorized": "approved"
+            }
+          ],
+          "tool_calls": [
+            {
+              "operation": "fault_injector",
+              "target_service": "frontend",
+              "fault_category": "pod_termination",
+              "resource_created": false,
+              "activation_verified": true,
+              "activation_evidence": "simulated fault applied",
+              "resource_kind": null,
+              "resource_name": null,
+              "receipt": null
+            }
+          ],
+          "llm": {
+            "required": true,
+            "provider": "fallback",
+            "model": null,
+            "status": "DETERMINISTIC_FALLBACK_AFTER_LLM_FAILURE",
+            "attempted": true,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": 0.86,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
+          },
+          "confidence": {
+            "value": null,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:55.957157+00:00",
+          "completed_at": "2026-11-22T12:59:55.957157+00:00",
+          "duration_ms": null
+        },
+        "recovery": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-04",
+          "run_id": "run-9800ca1ffd89",
+          "agent": "Recovery Agent",
+          "phase": "recovery",
+          "execution_mode": "simulated",
+          "status": "SUCCESS",
+          "summary": "Executor reported: SIMULATOR: FaultSimulator.remediate(restart_based) returned True.",
+          "target": {
+            "service": "frontend",
+            "namespace": "chaos-demo"
+          },
+          "observations": [],
+          "evidence": [],
+          "reasoning_summary": null,
+          "decision": {
+            "success": true,
+            "proposed_action": "kubectl rollout restart deployment/frontend -n chaos-demo",
+            "executor_action": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+            "executor_success": true
+          },
+          "actions": [
+            {
+              "type": "executed_action",
+              "action": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+              "category": "restart_based"
+            }
+          ],
+          "tool_calls": [
+            {
+              "operation": "typed_recovery_executor",
+              "result": "SIMULATOR: FaultSimulator.remediate(restart_based) returned True",
+              "effects": []
+            }
+          ],
+          "llm": {
+            "required": true,
+            "provider": "fallback",
+            "model": null,
+            "status": "DETERMINISTIC_FALLBACK_AFTER_LLM_FAILURE",
+            "attempted": true,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": 0.31,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
+          },
+          "confidence": {
+            "value": null,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:57.176190+00:00",
+          "completed_at": "2026-11-22T12:59:57.176190+00:00",
+          "duration_ms": null
+        },
+        "validation": {
+          "schema_version": "1.0",
+          "experiment_id": "pod_termination-04",
+          "run_id": "run-9800ca1ffd89",
+          "agent": "Validation Agent",
+          "phase": "validation",
+          "execution_mode": "simulated",
+          "status": "SUCCESS",
+          "summary": "Independent recovery checks passed.",
+          "target": {
+            "service": "frontend",
+            "namespace": "chaos-demo"
+          },
+          "observations": [],
+          "evidence": [
+            {
+              "source": "simulator",
+              "metrics": {
+                "timestamp": "2026-11-22T12:59:57.178153+00:00",
+                "p50_latency_ms": 0.0,
+                "p95_latency_ms": 0.0,
+                "p99_latency_ms": 40.242838874629534,
+                "success_rate": 1.0,
+                "error_rate": 0.0,
+                "cpu_utilization": 0.0,
+                "memory_utilization": 0.0,
+                "pod_restarts": 0,
+                "metrics_available": true,
+                "sample_count": 0,
+                "freshness_seconds": null,
+                "missing_signals": []
+              },
+              "valid": true
+            }
+          ],
+          "reasoning_summary": null,
+          "decision": {
+            "verification_passed": true,
+            "failed_criteria": []
+          },
+          "actions": [],
+          "tool_calls": [],
+          "llm": {
+            "required": true,
+            "provider": "fallback",
+            "model": null,
+            "status": "DETERMINISTIC_FALLBACK_AFTER_LLM_FAILURE",
+            "attempted": true,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "structured_output_valid": null,
+            "latency_seconds": 0.74,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "fallback_reason": "Error calling model 'gemini-2.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
+          },
+          "confidence": {
+            "value": null,
+            "explanation": []
+          },
+          "limitations": [],
+          "next_step": null,
+          "started_at": "2026-11-22T12:59:57.917849+00:00",
+          "completed_at": "2026-11-22T12:59:57.917849+00:00",
+          "duration_ms": null
+        }
+      },
+      "experiment_id": "pod_termination-04",
+      "run_id": "run-9800ca1ffd89",
+      "fault_cleanup": {}
+    },
+    "execution_error": null,
     "repetition": 1,
-    "timestamp": "2026-08-31T14:05:59.148705+00:00"
+    "timestamp": "2026-11-22T12:59:57.924412+00:00",
+    "run_id": "run-9800ca1ffd89",
+    "fault_resource_created": false,
+    "fault_activation_verified": true
   },
   {
     "scenario_id": "pod_termination-04",
     "arm": "rule_based",
     "fault_category": "pod_termination",
-    "ttr_seconds": 21.09,
+    "ttr_seconds": 541.9810415590179,
     "recovered": true,
     "vulnerability_detected": false,
-    "is_simulated": false,
-    "notes": "live rule-based: inject + fixed delay + pod restart + poll",
+    "is_simulated": true,
+    "notes": "illustrative only -- replace with real Chaos Mesh timing",
     "api_cost_usd": null,
     "cycles_used": null,
-    "wall_clock_seconds": 21.09,
+    "wall_clock_seconds": null,
+    "trace_data": {},
+    "execution_error": null,
     "repetition": 1,
-    "timestamp": "2026-08-31T14:06:20.316811+00:00"
+    "timestamp": "2026-11-22T12:59:57.988939+00:00",
+    "run_id": null,
+    "fault_resource_created": null,
+    "fault_activation_verified": null
   }
 ]

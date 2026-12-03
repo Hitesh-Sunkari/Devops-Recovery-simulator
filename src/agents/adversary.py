@@ -17,7 +17,6 @@ from typing import Any, Dict, List, Optional
 from src.agents.llm_client import ChatModelLike, invoke_structured, LLMParseError
 from src.safety.guardrails import enforce_fault_whitelist, SafetyViolation, WHITELISTED_FAULTS
 from src.state.schemas import FaultReport, FaultCategory, GraphState
-from src.tools import chaos_mesh_tools
 
 SYSTEM_PROMPT = """You are the Adversary Agent in an autonomous chaos-engineering system.
 Your job is to systematically discover resilience weaknesses in a microservices system
@@ -55,6 +54,7 @@ class AdversaryAgent:
         dependency_graph: Dict[str, List[str]],
         experiment_history: List[FaultReport],
         namespace: str,
+        incident_analysis: Optional[Dict[str, Any]] = None,
     ) -> FaultReport:
         history_summary = [
             {"fault_category": fr.fault_category.value, "target_service": fr.target_service}
@@ -63,13 +63,14 @@ class AdversaryAgent:
         user_prompt = (
             f"Service dependency graph (service -> depends_on):\n{dependency_graph}\n\n"
             f"Prior experiments already attempted this scenario:\n{history_summary}\n\n"
+            f"Incident investigation findings:\n{incident_analysis or 'No active incident evidence.'}\n\n"
             f"Target namespace: {namespace}\n"
             "Propose the next fault injection."
         )
         system_prompt = SYSTEM_PROMPT.format(allowed_categories=sorted(WHITELISTED_FAULTS))
 
         try:
-            result = invoke_structured(self.client, system_prompt, user_prompt)
+            result = invoke_structured(self.client, system_prompt, user_prompt, include_metadata=True)
         except LLMParseError as e:
             # Hallucination-safety fallback: pick the least-recently-tried
             # whitelisted category against an arbitrary known service rather
@@ -91,6 +92,17 @@ class AdversaryAgent:
             predicted_propagation=result.get("predicted_propagation", []),
             expected_observable_impact=result.get("expected_observable_impact", ""),
             reasoning_trace=result.get("reasoning_trace", ""),
+            decision_source=result.get("_decision_source", "llm"),
+            fallback_reason=result.get("_fallback_reason"),
+            provider=result.get("_provider"),
+            model=result.get("_model"),
+            llm_attempted=result.get("_attempted"),
+            attempt_count=result.get("_attempt_count"),
+            retry_count=result.get("_retry_count"),
+            structured_output_valid=result.get("_structured_output_valid"),
+            llm_latency_seconds=result.get("_latency_seconds"),
+            prompt_tokens=result.get("_prompt_tokens"),
+            completion_tokens=result.get("_completion_tokens"),
             blast_radius_fraction=float(result.get("blast_radius_fraction", 0.1)),
         )
 
@@ -112,6 +124,9 @@ class AdversaryAgent:
                         target_namespace=namespace,
                         expected_observable_impact="unknown (fallback path -- LLM output rejected)",
                         reasoning_trace=f"Fallback triggered: {reason}",
+                        decision_source="deterministic_fallback",
+                        fallback_reason=reason[:500],
+                        llm_attempted=("No LLM provider client configured" not in reason),
                         blast_radius_fraction=0.05,
                     )
         # Exhausted combinations -- signal caller to end the scenario.
@@ -120,6 +135,7 @@ class AdversaryAgent:
     def inject(self, custom_api, fault: FaultReport, target_labels: Dict[str, str]) -> Dict[str, Any]:
         """Execute the fault via Chaos Mesh. Only call this AFTER Sentinel
         has returned an APPROVED ExperimentAuthorization for this fault."""
+        from src.tools import chaos_mesh_tools
         return chaos_mesh_tools.inject_fault(
             custom_api, fault.fault_category, target_labels,
             namespace=fault.target_namespace, **fault.parameters,

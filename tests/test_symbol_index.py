@@ -4,6 +4,7 @@ Unit tests for SymbolIndex.
 from __future__ import annotations
 
 import tempfile
+import time
 from pathlib import Path
 import pytest
 
@@ -80,5 +81,6 @@ def test_symbol_index_staleness():
         idx.build(tmpdir)
         assert not idx.is_stale(str(f))
 
+        time.sleep(0.05)
         f.write_text("x = 2\n", encoding="utf-8")
         assert idx.is_stale(str(f))

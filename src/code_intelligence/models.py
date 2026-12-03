@@ -43,6 +43,11 @@ class SymbolInfo(BaseModel):
     parent: Optional[str] = None  # enclosing class name for methods
     source: Literal["local", "sourcegraph"] = "local"
 
+    @property
+    def line(self) -> int:
+        """Compatibility property for consumers expecting `line` instead of `line_start`."""
+        return self.line_start
+
 
 class ReferenceInfo(BaseModel):
     """A reference to a symbol found in the repository."""

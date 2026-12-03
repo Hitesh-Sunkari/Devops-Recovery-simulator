@@ -11,7 +11,7 @@ Implements:
 from __future__ import annotations
 from enum import Enum
 from datetime import datetime, timezone
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, Literal
 from pydantic import BaseModel, Field, field_validator, ConfigDict
 
 
@@ -67,6 +67,17 @@ class FaultReport(BaseModel):
     predicted_propagation: List[str] = Field(default_factory=list)
     expected_observable_impact: str
     reasoning_trace: str = ""
+    decision_source: str = "llm"
+    fallback_reason: Optional[str] = None
+    provider: Optional[str] = None
+    model: Optional[str] = None
+    llm_attempted: Optional[bool] = None
+    attempt_count: Optional[int] = Field(default=None, ge=0)
+    retry_count: Optional[int] = Field(default=None, ge=0)
+    structured_output_valid: Optional[bool] = None
+    llm_latency_seconds: Optional[float] = Field(default=None, ge=0)
+    prompt_tokens: Optional[int] = Field(default=None, ge=0)
+    completion_tokens: Optional[int] = Field(default=None, ge=0)
     blast_radius_fraction: float = Field(ge=0.0, le=1.0)
 
     @field_validator("blast_radius_fraction")
@@ -84,6 +95,7 @@ class DiagnosticRequest(BaseModel):
     related_fault_message_id: Optional[str] = None
     anomalous_metrics: Dict[str, float] = Field(default_factory=dict)
     affected_services: List[str] = Field(default_factory=list)
+    investigation_context: Dict[str, Any] = Field(default_factory=dict)
     lookback_window_minutes: int = 5
     severity: HealthStatus = HealthStatus.DEGRADED
 
@@ -152,9 +164,15 @@ class MetricsSnapshot(BaseModel):
     cpu_utilization: float = 0.0
     memory_utilization: float = 0.0
     pod_restarts: int = 0
+    metrics_available: bool = True
+    sample_count: int = 0
+    freshness_seconds: Optional[float] = None
+    missing_signals: List[str] = Field(default_factory=list)
 
     def health_score(self) -> float:
         """0-100 composite health score used by Sentinel's FSM transitions."""
+        if not self.metrics_available:
+            return 0.0
         score = 100.0
         score -= max(0.0, (self.error_rate - 0.01)) * 500
         score -= max(0.0, (self.p99_latency_ms - 300)) * 0.05
@@ -171,6 +189,32 @@ class ExperimentLogEntry(BaseModel):
     detail: Dict[str, Any] = Field(default_factory=dict)
 
 
+class AgentExecutionResult(BaseModel):
+    """Versioned, evidence-oriented result contract for one pipeline agent."""
+    schema_version: Literal["1.0"] = "1.0"
+    experiment_id: str
+    run_id: Optional[str] = None
+    agent: str
+    phase: str
+    execution_mode: Literal["live", "simulated", "unknown"] = "unknown"
+    status: Literal["SUCCESS", "PARTIAL", "BLOCKED", "FAILED", "INCONCLUSIVE"]
+    summary: str
+    target: Dict[str, Optional[str]] = Field(default_factory=dict)
+    observations: List[Dict[str, Any]] = Field(default_factory=list)
+    evidence: List[Dict[str, Any]] = Field(default_factory=list)
+    reasoning_summary: Optional[str] = None
+    decision: Dict[str, Any] = Field(default_factory=dict)
+    actions: List[Dict[str, Any]] = Field(default_factory=list)
+    tool_calls: List[Dict[str, Any]] = Field(default_factory=list)
+    llm: Dict[str, Any] = Field(default_factory=dict)
+    confidence: Dict[str, Any] = Field(default_factory=dict)
+    limitations: List[str] = Field(default_factory=list)
+    next_step: Optional[str] = None
+    started_at: Optional[str] = None
+    completed_at: Optional[str] = None
+    duration_ms: Optional[float] = Field(default=None, ge=0)
+
+
 class GraphState(BaseModel):
     """
     The full state object threaded through every LangGraph node. LangGraph
@@ -178,16 +222,26 @@ class GraphState(BaseModel):
     returns a partial update dict.
     """
     scenario_id: str
+    experiment_id: Optional[str] = None
+    run_id: Optional[str] = None
+    target_service: Optional[str] = None
     cycle_count: int = 0
     max_cycles: int = 12
     health_status: HealthStatus = HealthStatus.STEADY
     current_metrics: MetricsSnapshot = Field(default_factory=MetricsSnapshot)
+    service_metrics: Dict[str, MetricsSnapshot] = Field(default_factory=dict)
+    baseline_service_metrics: Dict[str, MetricsSnapshot] = Field(default_factory=dict)
 
     fault_reports: List[FaultReport] = Field(default_factory=list)
     diagnostic_requests: List[DiagnosticRequest] = Field(default_factory=list)
     healing_confirmations: List[HealingConfirmation] = Field(default_factory=list)
     experiment_authorizations: List[ExperimentAuthorization] = Field(default_factory=list)
     anomaly_reports: List[AnomalyReport] = Field(default_factory=list)
+    incident_analysis: Dict[str, Any] = Field(default_factory=dict)
+    validation_result: Dict[str, Any] = Field(default_factory=dict)
+    baseline_safety_gate: Dict[str, Any] = Field(default_factory=lambda: {"allowed": True, "reasons": []})
+    agent_results: Dict[str, AgentExecutionResult] = Field(default_factory=dict)
+    fault_cleanup: Dict[str, Any] = Field(default_factory=dict)
 
     blast_radius_budget_remaining: float = 1.0
     experiment_log: List[ExperimentLogEntry] = Field(default_factory=list)

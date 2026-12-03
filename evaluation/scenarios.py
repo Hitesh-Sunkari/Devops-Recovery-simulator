@@ -68,7 +68,19 @@ class ScenarioDefinition:
     description: str = ""
 
 
-def generate_scenarios(namespace: str = "chaos-demo") -> List[ScenarioDefinition]:
+def generate_scenarios(
+    namespace: str = "chaos-demo",
+    services: Optional[List[str]] = None,
+) -> List[ScenarioDefinition]:
+    """
+    Generate evaluation scenarios.
+    If custom `services` are provided, dynamically synthesizes scenarios across the
+    5 whitelisted fault categories targeting the onboarded microservices.
+    Otherwise, generates the canonical 20 Online Boutique evaluation scenarios.
+    """
+    if services:
+        return generate_dynamic_scenarios(services=services, namespace=namespace)
+
     scenarios: List[ScenarioDefinition] = []
     for category, targets in _VARIATION_TARGETS.items():
         for i, target in enumerate(targets):
@@ -83,6 +95,49 @@ def generate_scenarios(namespace: str = "chaos-demo") -> List[ScenarioDefinition
             ))
     assert len(scenarios) == 20, f"Expected 20 scenarios, got {len(scenarios)}"
     return scenarios
+
+
+def generate_dynamic_scenarios(
+    services: List[str],
+    namespace: str = "chaos-demo",
+) -> List[ScenarioDefinition]:
+    """
+    Synthesize balanced chaos experiments across whitelisted fault categories
+    for an arbitrary set of onboarded microservices.
+    """
+    if not services:
+        return generate_scenarios(namespace=namespace)
+
+    scenarios: List[ScenarioDefinition] = []
+    cleaned_services = [s.strip() for s in services if s.strip()]
+    if not cleaned_services:
+        return generate_scenarios(namespace=namespace)
+
+    categories = list(_VARIATION_TARGETS.keys())
+    for cat_idx, category in enumerate(categories):
+        params_list = _DEFAULT_PARAMETERS.get(category, [{}])
+        # Up to 4 variations per category, rotating through discovered services
+        variations = min(len(cleaned_services), 4)
+        for i in range(variations):
+            target = cleaned_services[(cat_idx + i) % len(cleaned_services)]
+            params = dict(params_list[i % len(params_list)])
+            scenarios.append(ScenarioDefinition(
+                scenario_id=f"{category.value}-{i+1:02d}",
+                fault_category=category,
+                target_service=target,
+                namespace=namespace,
+                parameters=params,
+                description=f"Dynamic {category.value.replace('_', ' ').title()} on {target} ({params})",
+            ))
+
+    return scenarios
+
+
+def default_parameters_for_category(category: FaultCategory | str) -> Dict:
+    """Return a copy of the first bounded evaluation profile for a fault type."""
+    category = category if isinstance(category, FaultCategory) else FaultCategory(category)
+    profiles = _DEFAULT_PARAMETERS.get(category, [])
+    return dict(profiles[0]) if profiles else {}
 
 
 def generate_cascading_scenarios(namespace: str = "chaos-demo") -> List[ScenarioDefinition]:
